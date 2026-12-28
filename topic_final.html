@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>아침 날씨 확인 후 옷 고르기 — 요약</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --accent-soft: #eedfd3;
+    --pine: #3c5a4c;
+    --pine-soft: #dfe7e1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1770px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 64px) clamp(16px, 3vw, 44px) clamp(32px, 5vw, 64px);
+  }
+
+  .masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: start;
+    padding: clamp(20px, 3vw, 36px) 0 clamp(24px, 3vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: clamp(0.74rem, 1vw, 0.84rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
+    font-weight: 800;
+    line-height: 1.24;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 46ch;
+    color: #3a362e;
+    font-size: clamp(1rem, 1.2vw, 1.15rem);
+  }
+
+  section { margin-top: clamp(28px, 5vw, 64px); }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(10px, 2vw, 20px);
+    margin: 0 0 4px;
+  }
+  .sec-num {
+    color: var(--accent);
+    font-size: clamp(0.74rem, 1vw, 0.84rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sec-note { margin: 0 0 14px auto; color: var(--muted); font-size: clamp(0.85rem, 1vw, 0.95rem); }
+
+  figure {
+    margin: 0;
+    padding: clamp(14px, 2.4vw, 28px) clamp(12px, 2.4vw, 28px) clamp(6px, 1vw, 12px);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  figure svg {
+    display: block;
+    width: 100%;
+    max-width: 1120px;
+    height: auto;
+    margin-inline: auto;
+  }
+  .diagram { width: 100%; }
+  .diagram--narrow { display: none; }
+  .diagram--narrow svg { max-width: 440px; }
+  figcaption {
+    padding: clamp(10px, 1.6vw, 16px) 4px clamp(14px, 2vw, 22px);
+    color: var(--muted);
+    font-size: clamp(0.88rem, 1.1vw, 1rem);
+  }
+  figcaption strong { color: var(--ink); font-weight: 700; }
+
+  .flow {
+    --flow-row-gap: clamp(24px, 3vw, 36px);
+    --flow-col-gap: clamp(14px, 2vw, 24px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr var(--flow-col-gap)) 1fr;
+    gap: var(--flow-row-gap) 0;
+    margin: 18px 0 0;
+    padding: 0;
+    align-items: stretch;
+  }
+  .flow-step {
+    min-width: 0;
+    padding: clamp(14px, 1.8vw, 22px) clamp(14px, 1.8vw, 22px) clamp(16px, 2vw, 24px);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .flow-step > .step-no {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: clamp(0.72rem, 1vw, 0.8rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  .flow-step > h3 {
+    margin: 0 0 8px;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .flow-step > p {
+    margin: 0;
+    font-size: clamp(0.9rem, 1.15vw, 1rem);
+    line-height: 1.6;
+    color: #3a362e;
+  }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+  }
+  .flow-arrow::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-top: 2px solid var(--muted);
+    border-right: 2px solid var(--muted);
+    transform: rotate(45deg);
+  }
+
+  .req-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: clamp(12px, 1.6vw, 20px);
+    margin-top: clamp(14px, 2vw, 24px);
+  }
+  .card {
+    padding: clamp(16px, 2.2vw, 26px) clamp(16px, 2.2vw, 28px) clamp(18px, 2.4vw, 30px);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .card h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin: 0 0 7px;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    font-weight: 800;
+  }
+  .card h3 .no {
+    color: var(--accent);
+    font-size: clamp(0.7rem, 1vw, 0.78rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .card p { margin: 0; font-size: clamp(0.94rem, 1.1vw, 1.05rem); color: #3a362e; }
+
+  .table-wrap {
+    margin-top: clamp(14px, 2vw, 24px);
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: clamp(0.88rem, 1vw, 1rem); }
+  caption {
+    padding: clamp(12px, 1.8vw, 18px) clamp(14px, 2vw, 22px) 4px;
+    color: var(--muted);
+    font-size: clamp(0.82rem, 1vw, 0.92rem);
+    text-align: left;
+  }
+  th, td {
+    padding: clamp(9px, 1.2vw, 14px) clamp(10px, 1.6vw, 18px);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: #ece7db;
+    font-size: clamp(0.8rem, 1vw, 0.9rem);
+    font-weight: 700;
+  }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  tbody th { width: 23%; font-weight: 700; background: #f3efe4; }
+  tbody tr:nth-child(even) td { background: #f8f5ee; }
+  tbody tr:nth-child(even) th { background: #efe9dc; }
+
+  .note {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: clamp(0.9rem, 1.1vw, 1rem);
+  }
+  .note strong { color: var(--ink); }
+
+  .excl details {
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .excl summary {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2vw, 20px);
+    padding: clamp(14px, 2vw, 20px) clamp(16px, 2.4vw, 28px);
+    cursor: pointer;
+    list-style: none;
+  }
+  .excl summary::-webkit-details-marker { display: none; }
+  .excl summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+  .excl summary .sec-num { flex: 0 0 auto; }
+  .excl summary h2 {
+    margin: 0;
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+  }
+  .excl summary .chev {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    margin-left: auto;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    transition: transform 0.25s ease;
+  }
+  .excl details[open] summary .chev { transform: rotate(-135deg); }
+  .excl ul {
+    margin: 0;
+    padding: 0 clamp(16px, 2.4vw, 28px) clamp(16px, 2vw, 24px);
+    list-style: none;
+    animation: excl-in 0.25s ease;
+  }
+  .excl li {
+    position: relative;
+    padding: 9px 0 9px 20px;
+    font-size: clamp(0.94rem, 1.1vw, 1.05rem);
+    color: #3a362e;
+  }
+  .excl li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.05em;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+  @keyframes excl-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .excl ul { animation: none; }
+    .excl summary .chev { transition: none; }
+  }
+
+  @media (max-width: 1100px) {
+    .sec-note { margin: 0 0 12px; }
+    .diagram--wide { display: none; }
+    .diagram--narrow { display: block; }
+    .flow { grid-template-columns: repeat(2, 1fr var(--flow-col-gap)) 1fr; }
+    .flow-arrow:nth-child(6) { display: none; }
+  }
+  @media (max-width: 720px) {
+    table { min-width: 0; width: 100%; table-layout: fixed; font-size: 0.82rem; }
+    th, td { padding: 8px 10px; overflow-wrap: anywhere; }
+    .flow { display: flex; flex-direction: column; align-items: stretch; }
+    .flow-step { width: 100%; }
+    .flow-arrow:nth-child(6) { display: flex; }
+    .flow-arrow { flex: 0 0 var(--flow-col-gap); align-self: center; }
+    .flow-arrow::before { transform: rotate(135deg); }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 24px 16px 40px; }
+    figure { padding: 14px 12px 6px; }
+    figcaption { padding: 10px 2px 14px; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    .masthead, figure, .card, .table-wrap, .excl details { border: 1px solid #999; }
+    .masthead { break-inside: avoid; }
+    figure, .flow > li { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <div>
+      <p class="kicker">아침 6시 · 날씨 확인 후 옷 고르기</p>
+      <h1>오늘의 날씨로 입을 옷을 바로 고르기</h1>
+      <p class="lead">지역과 그날 활동을 넣으면 예보 데이터로 후보 2~3벌을 보여 주고, 05시대에 같은 추천을 알림으로 보내요.</p>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">흐름</span>
+      <h2>어떤 순서로 움직이나요</h2>
+      <p class="sec-note">입력 한 번이면 후보를 받고, 고르면 기록이 남아요</p>
+    </div>
+
+    <div class="flow" role="list">
+      <div class="flow-step" role="listitem">
+        <span class="step-no">01</span>
+        <h3>입력</h3>
+        <p>지역, 활동, 꾸밈 정도, 선호하는 패션 스타일을 선택해요. 설정은 브라우저 localStorage에 저장해요.</p>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"></div>
+      <div class="flow-step" role="listitem">
+        <span class="step-no">02</span>
+        <h3>예보</h3>
+        <p>노르웨이 기상청 API로 오늘의 한국 날씨를 확인해요. 기온 5도·1도와 바람 8.0m/s 기준도 함께 봐요.</p>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"></div>
+      <div class="flow-step" role="listitem">
+        <span class="step-no">03</span>
+        <h3>후보</h3>
+        <p>오늘의 날씨와 활동에 맞는 옷차림 2~3벌과 추천 이유를 보여 줘요. 매일 05시 00~59분에 같은 추천을 알림으로 보내요.</p>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"></div>
+      <div class="flow-step" role="listitem">
+        <span class="step-no">04</span>
+        <h3>선택</h3>
+        <p>마음에 드는 옷차림 하나를 선택해요.</p>
+      </div>
+      <div class="flow-arrow" aria-hidden="true"></div>
+      <div class="flow-step" role="listitem">
+        <span class="step-no">05</span>
+        <h3>기록</h3>
+        <p>사용자가 '이 옷차림으로 고르기'를 누른 기록 최근 3건을 보여 주고, 어제나 그제 입었던 옷을 다시 입지 않도록 도와줘요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">기준</span>
+      <h2>어떤 기준으로 겉옷을 바꾸나요</h2>
+      <p class="sec-note">바람 8.0m/s · 기온 5도 · 1도</p>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 1000 380" role="img" aria-labelledby="rule-title rule-desc">
+        <title id="rule-title">겉옷 기준값</title>
+        <desc id="rule-desc">기온 축의 1도와 5도, 바람 축의 8.0m/s에 기준선이 있고, 비나 눈이 오면 우산이나 방수 겉옷을 챙겨요.</desc>
+
+        <text x="80" y="30" font-size="13" font-weight="700" fill="#3a362e">기온</text>
+        <line x1="80" y1="90" x2="920" y2="90" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="80" y1="84" x2="80" y2="96" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="416" y1="84" x2="416" y2="96" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="584" y1="84" x2="584" y2="96" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="752" y1="84" x2="752" y2="96" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="920" y1="84" x2="920" y2="96" stroke="#8c8577" stroke-width="2"></line>
+
+        <rect x="80" y="88" width="369.6" height="4" fill="#6e8ca0"></rect>
+        <rect x="449.6" y="88" width="134.4" height="4" fill="#c9cfc6"></rect>
+        <rect x="584" y="88" width="336" height="4" fill="#dcd3c3"></rect>
+
+        <line x1="449.6" y1="56" x2="449.6" y2="92" stroke="#9a5b3c" stroke-width="2"></line>
+        <line x1="584" y1="56" x2="584" y2="92" stroke="#9a5b3c" stroke-width="2"></line>
+        <text x="449.6" y="48" font-size="13" font-weight="700" fill="#9a5b3c" text-anchor="middle">1도</text>
+        <text x="584" y="48" font-size="13" font-weight="700" fill="#9a5b3c" text-anchor="middle">5도</text>
+
+        <text x="80" y="112" font-size="11" fill="#6e675b" text-anchor="middle">-10도</text>
+        <text x="416" y="112" font-size="11" fill="#6e675b" text-anchor="middle">0도</text>
+        <text x="584" y="112" font-size="11" fill="#6e675b" text-anchor="middle">5도</text>
+        <text x="752" y="112" font-size="11" fill="#6e675b" text-anchor="middle">10도</text>
+        <text x="920" y="112" font-size="11" fill="#6e675b" text-anchor="middle">15도</text>
+
+        <text x="240" y="146" font-size="12.5" fill="#3a362e" text-anchor="middle">1도 이하: 목도리·모자</text>
+        <text x="515" y="146" font-size="12.5" fill="#3a362e" text-anchor="middle">5도 이하: 따뜻한 겉옷</text>
+        <text x="760" y="146" font-size="12.5" fill="#3a362e" text-anchor="middle">그 외: 기본 겉옷</text>
+
+        <text x="80" y="196" font-size="13" font-weight="700" fill="#3a362e">바람</text>
+        <line x1="80" y1="250" x2="920" y2="250" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="80" y1="244" x2="80" y2="256" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="360" y1="244" x2="360" y2="256" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="640" y1="244" x2="640" y2="256" stroke="#8c8577" stroke-width="2"></line>
+        <line x1="920" y1="244" x2="920" y2="256" stroke="#8c8577" stroke-width="2"></line>
+
+        <rect x="80" y="248" width="560" height="4" fill="#e4dcd0"></rect>
+        <rect x="640" y="248" width="280" height="4" fill="#9a5b3c"></rect>
+
+        <line x1="640" y1="206" x2="640" y2="252" stroke="#9a5b3c" stroke-width="2"></line>
+        <text x="640" y="198" font-size="13" font-weight="700" fill="#9a5b3c" text-anchor="middle">8.0m/s</text>
+
+        <text x="80" y="272" font-size="11" fill="#6e675b" text-anchor="middle">0</text>
+        <text x="360" y="272" font-size="11" fill="#6e675b" text-anchor="middle">4</text>
+        <text x="640" y="272" font-size="11" fill="#6e675b" text-anchor="middle">8</text>
+        <text x="920" y="272" font-size="11" fill="#6e675b" text-anchor="middle">12</text>
+
+        <text x="240" y="304" font-size="12.5" fill="#3a362e" text-anchor="middle">그 외</text>
+        <text x="780" y="304" font-size="12.5" fill="#3a362e" text-anchor="middle">8.0m/s 이상: 바람 강함 + 겉옷</text>
+
+        <rect x="300" y="326" width="400" height="44" rx="22" fill="#dfe7e1"></rect>
+        <text x="500" y="355" font-size="15" font-weight="700" fill="#3c5a4c" text-anchor="middle">비/눈이면 우산이나 방수 겉옷</text>
+      </svg>
+      <figcaption><strong>세 가지만 보면 돼요.</strong> 기온이 1도 이하로 내려가면 목도리·모자까지, 5도 이하면 따뜻한 겉옷을 더해요. 바람은 8.0m/s 이상일 때 겉옷을 챙기고, 비나 눈이 오면 우산이나 방수 겉옷을 골라요.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">기록</span>
+      <h2>고른 옷은 어떻게 남나요</h2>
+      <p class="sec-note">고른 기록 최근 3건까지, 새로 고르면 오래된 것부터 밀려요</p>
+    </div>
+
+    <figure>
+      <div class="diagram diagram--wide">
+        <svg viewBox="0 0 1120 200" role="img" aria-labelledby="record-title record-desc">
+          <title id="record-title">기록 3건 유지</title>
+          <desc id="record-desc">1번째, 2번째, 3번째 기록이 있고, 새로 추천받으면 2번째, 3번째, 새 기록 순서로 바뀌어요.</desc>
+          <defs>
+            <marker id="arrow-record" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#8c8577"></path>
+            </marker>
+          </defs>
+
+          <g fill="#fbf9f4" stroke="#d8d0c0">
+            <rect x="40" y="64" width="120" height="72" rx="4"></rect>
+            <rect x="184" y="64" width="120" height="72" rx="4"></rect>
+            <rect x="328" y="64" width="120" height="72" rx="4"></rect>
+            <rect x="648" y="64" width="120" height="72" rx="4"></rect>
+            <rect x="792" y="64" width="120" height="72" rx="4"></rect>
+            <rect x="936" y="64" width="120" height="72" rx="4"></rect>
+          </g>
+
+          <g font-size="13" text-anchor="middle" dominant-baseline="central">
+            <text x="100" y="100" fill="#9a5b3c" font-weight="700">1번째</text>
+            <text x="244" y="100" fill="#9a5b3c" font-weight="700">2번째</text>
+            <text x="388" y="100" fill="#9a5b3c" font-weight="700">3번째</text>
+            <text x="708" y="100" fill="#6e675b">2번째</text>
+            <text x="852" y="100" fill="#6e675b">3번째</text>
+            <text x="996" y="100" fill="#3c5a4c" font-weight="700">새 기록</text>
+          </g>
+
+          <path d="M499 100 H597" stroke="#8c8577" stroke-width="2" marker-end="url(#arrow-record)"></path>
+          <text x="548" y="78" font-size="13" fill="#6e675b" text-anchor="middle">새로 추천받기</text>
+
+          <text x="560" y="180" font-size="12.5" fill="#6e675b" text-anchor="middle">1번째는 빠져요. 목록은 항상 최근 3건이에요.</text>
+        </svg>
+      </div>
+
+      <div class="diagram diagram--narrow">
+        <svg viewBox="0 0 340 660" role="img" aria-labelledby="record-title-m record-desc-m">
+          <title id="record-title-m">기록 3건 유지</title>
+          <desc id="record-desc-m">1번째, 2번째, 3번째 기록이 세로로 쌓여 있고, 새로 추천받으면 2번째, 3번째, 새 기록 순서로 바뀌어요.</desc>
+          <defs>
+            <marker id="arrow-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="#8c8577"></path>
+            </marker>
+          </defs>
+
+          <g fill="#fbf9f4" stroke="#d8d0c0">
+            <rect x="40" y="40" width="260" height="64" rx="4"></rect>
+            <rect x="40" y="116" width="260" height="64" rx="4"></rect>
+            <rect x="40" y="192" width="260" height="64" rx="4"></rect>
+            <rect x="40" y="352" width="260" height="64" rx="4"></rect>
+            <rect x="40" y="428" width="260" height="64" rx="4"></rect>
+            <rect x="40" y="504" width="260" height="64" rx="4"></rect>
+          </g>
+
+          <g font-size="14" text-anchor="middle" dominant-baseline="central">
+            <text x="170" y="72" fill="#9a5b3c" font-weight="700">1번째</text>
+            <text x="170" y="148" fill="#9a5b3c" font-weight="700">2번째</text>
+            <text x="170" y="224" fill="#9a5b3c" font-weight="700">3번째</text>
+            <text x="170" y="384" fill="#6e675b">2번째</text>
+            <text x="170" y="460" fill="#6e675b">3번째</text>
+            <text x="170" y="536" fill="#3c5a4c" font-weight="700">새 기록</text>
+          </g>
+
+          <text x="170" y="278" font-size="13" fill="#6e675b" text-anchor="middle">새로 추천받기</text>
+          <path d="M170 292 V324" stroke="#8c8577" stroke-width="2" marker-end="url(#arrow-m)"></path>
+
+          <text x="170" y="612" font-size="12.5" fill="#6e675b" text-anchor="middle">1번째는 빠져요.</text>
+          <text x="170" y="634" font-size="12.5" fill="#6e675b" text-anchor="middle">목록은 항상 최근 3건이에요.</text>
+        </svg>
+      </div>
+      <figcaption><strong>쌓이지 않아요.</strong> 세 번 '이 옷차림으로 고르기'를 누르면 가장 오래된 기록이 밀려나고, 화면과 저장에 고른 기록 최근 3건만 남아요.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">요구사항</span>
+      <h2>무엇을 넣고 무엇을 빼나요</h2>
+    </div>
+
+    <div class="req-grid">
+      <article class="card">
+        <h3><span class="no">1</span>사용자</h3>
+        <p>아침에 옷을 고르느라 10분 이상 쓰고, 비나 눈이 오는 날 우산을 자주 잊는 분이에요. 아이폰 웹앱으로 써요.</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">2</span>목적</h3>
+        <p>아침에 10~15분 걸리는 고민을 줄이고, 매일 아침 같은 후보를 알림으로 받아요.</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">3</span>입력</h3>
+        <p>지역(한국 도시), 활동 1~5점, 꾸밈 정도(안꾸·꾸안꾸·꾸꾸), 선호하는 패션 스타일(남성 스타일·여성 스타일·유니섹스)을 받아요. 시작할 때 1회, 바꿀 때만 다시 골라요. 활동은 움직임 수준으로, 1점은 전혀 움직이지 않음, 5점은 계속 움직임이고, 이 척도는 가로로 긴 선형 배율로 골라요. 설정은 localStorage에 저장해 새로고침 후에도 유지해요.</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">4</span>출력</h3>
+        <p>후보 2~3벌과 이유 한 줄씩. “이 옷차림으로 고르기”를 누른 선택만 기록되고, 가장 최근 3건까지 남아요.</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">5</span>제약조건</h3>
+        <p>개인 정보는 받지 않고 저장하지 않아요. 예보는 9일, 변수는 없을 수 있어요. 알림은 홈 화면 추가와 허용이 필요해요(iOS 16.4 이상).</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">6</span>성공 기준</h3>
+        <p>아래 표처럼 14가지로 확인해요. 현재 값은 아직 확인되지 않았고, 목표 값과 검증 방법이 적혀 있어요.</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">7</span>제외 범위</h3>
+        <p>예약·구매·일정, 외출 준비 알림, 옷장 기반 맞춤, 목록 밖 도시, 3건 초과 저장은 하지 않아요.</p>
+      </article>
+      <article class="card">
+        <h3><span class="no">+</span>한 줄 요약</h3>
+        <p>날씨만 보고, 후보 2~3벌을 받고, 하나 고르고, 3건만 기억해요.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">성공 기준</span>
+      <h2>무엇을 보면 성공인가요</h2>
+      <p class="sec-note">14개 항목</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption>지표마다 목표 값과 검증 방법을 적었어요.</caption>
+        <thead>
+          <tr>
+            <th scope="col">지표</th>
+            <th scope="col">목표 값</th>
+            <th scope="col">검증 방법</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">비/눈이면 우산이나 방수 겉옷 언급</th>
+            <td>비나 눈이 오거나 예정이면 항상 언급</td>
+            <td>강수 조건에서 추천 결과에 우산 또는 방수 겉옷이 포함되는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">바람이 강하면 겉옷 포함</th>
+            <td>풍속 8.0m/s 이상이면 바람 강함·겉옷 노출</td>
+            <td>풍속 8.0m/s 이상일 때 추천 결과에 바람이 강하다는 안내와 겉옷이 포함되는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">기온 5도 이하면 따뜻한 겉옷 포함</th>
+            <td>5도 이하면 따뜻한 겉옷, 1도 이하면 목도리·모자까지</td>
+            <td>기온 5도 이하일 때 따뜻한 겉옷이, 1도 이하일 때 목도리·모자까지 추천되는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">활동량·꾸밈 정도에 맞는 옷 포함</th>
+            <td>활동량과 꾸밈 정도에 적합한 아이템이 포함되는지 확인</td>
+            <td>선택한 활동량과 꾸밈 정도에 맞는 아이템이 후보 목록에 있는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">날씨 값이 응답과 맞음</th>
+            <td>문구에 인용한 값이 API 응답과 일치</td>
+            <td>문구에 인용된 기온·풍속·강수 값이 API 응답과 같은지 대조</td>
+          </tr>
+          <tr>
+            <th scope="row">고르기 선택 기록이 3건 남고 보여짐</th>
+            <td>사용자가 '이 옷차림으로 고르기'를 누른 기록이 최근 3건까지 남고 보이며, 새로 고르면 가장 오래된 기록이 밀려요</td>
+            <td>네 번 고른 뒤 목록이 최근 3건으로 유지되고 가장 오래된 기록이 밀려나는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">알림이 05시대에 옴</th>
+            <td>크론 실행과 알림 수신이 05시대 안에 있음</td>
+            <td>실행 로그와 알림 수신 시각이 05시 00~59분 안에 있는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">알림에 추천과 우산 유무가 있음</th>
+            <td>알림에 추천 복장과 우산 유무가 들어 있음</td>
+            <td>알림 본문에 추천 복장과 우산 유무가 모두 들어 있는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">맞춤이 시작 때 반영됨</th>
+            <td>시작 때 정한 지역·활동량·꾸밈 정도·패션 스타일에 맞는 복장이 나옴</td>
+            <td>시작 때 정한 네 값이 첫 결과에 반영됐는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">고정 목록 안의 도시만 씀</th>
+            <td>10개 도시만 선택하고, 목록 밖 도시는 선택하지 못함</td>
+            <td>목록 안 도시는 선택되고 목록 밖 도시는 선택되지 않는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">다른 고정 도시로 바꿀 수 있음</th>
+            <td>바꾸면 다음 결과에 반영됨</td>
+            <td>도시를 바꾼 뒤 다음 결과에서 새 도시 기준이 반영되는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">요청 규칙을 지킴</th>
+            <td>고유 User-Agent와 정해진 간격을 지킴</td>
+            <td>모든 요청에 User-Agent가 있고 정해진 간격보다 자주 호출되지 않는지 확인</td>
+          </tr>
+          <tr>
+            <th scope="row">추천 후보 모두 스타일 반영</th>
+            <td>모든 후보가 선택한 패션 스타일의 아이템·실루엣과 부합해요</td>
+            <td>후보별 아이템 목록을 스타일 기준과 대조해요</td>
+          </tr>
+          <tr>
+            <th scope="row">스타일 변경 후 다음 추천 반영</th>
+            <td>설정에서 스타일을 바꾸면 다음 결과에 변경된 스타일이 반영돼요</td>
+            <td>스타일을 바꾼 뒤 새 추천을 확인해요</td>
+          </tr>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="note">아직 서비스 사용 기록이 없어 14개 지표의 현재 값은 확인되지 않았어요. 서비스 사용 및 테스트 이후 측정 결과를 목표값과 비교해 성공 기준 충족 여부를 확인해요.</p>
+  </section>
+
+  <section class="excl">
+    <details>
+      <summary>
+        <span class="sec-num">제외</span>
+        <h2>이번 주에 하지 않는 것</h2>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+      <ul>
+        <li>예약·구매·일정 관리</li>
+        <li>외출 준비 알림(준비물 안내)</li>
+        <li>옷장·개인 선호에 기반한 맞춤</li>
+        <li>목록에 없는 도시 검색과 도시 추가</li>
+        <li>최근 3건을 넘는 장기 저장</li>
+      </ul>
+    </details>
+  </section>
+</main>
+</body>
+</html>

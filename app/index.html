@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>오늘 날씨로 옷 고르기</title>
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --accent-soft: #eedfd3;
+    --pine: #3c5a4c;
+    --pine-soft: #dfe7e1;
+    --amber-soft: #f2e6cf;
+    --gray-soft: #e8e4dc;
+    --blue-soft: #e6edf5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px) clamp(40px, 6vw, 80px);
+  }
+  .masthead {
+    padding: clamp(18px, 3vw, 34px) 0 clamp(24px, 3.4vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 62ch;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.1rem);
+  }
+  section { margin-top: clamp(22px, 3.5vw, 40px); }
+  .card, .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .panel { padding: clamp(18px, 2.4vw, 30px); }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    margin: 0 0 16px;
+  }
+  .sec-num {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1em;
+    height: 2.1em;
+    padding: 0 0.6em;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.9rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sec-note {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.88rem, 1vw, 0.96rem);
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 18px 22px;
+  }
+  .field {
+    display: grid;
+    gap: 7px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .field select, .field input[type="range"] {
+    width: 100%;
+    font: inherit;
+    font-weight: 500;
+  }
+  .field select {
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .field select:focus-visible, .field input:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .field input[type="range"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--accent);
+    margin: 10px 0 0;
+  }
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  #activity-value {
+    color: var(--ink);
+    font-weight: 800;
+  }
+  .settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .note {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.9rem, 1.05vw, 1rem);
+  }
+  .note strong { color: var(--ink); }
+  .ghost {
+    font: inherit;
+    font-weight: 700;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .ghost:hover { background: #f2ede2; }
+  .weather-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  .weather-main {
+    padding: clamp(18px, 2.6vw, 30px);
+    border-right: 1px solid var(--line);
+  }
+  .weather-side {
+    padding: clamp(18px, 2.6vw, 30px);
+  }
+  .temp {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: clamp(3rem, 7vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .temp small {
+    margin-top: 0.55em;
+    font-size: 0.35em;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .apparent {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .weather-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 22px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .weather-facts div { min-width: 0; }
+  .weather-facts dt {
+    margin: 0 0 3px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .weather-facts dd {
+    margin: 0;
+    font-size: clamp(0.98rem, 1.4vw, 1.1rem);
+    font-weight: 700;
+  }
+  .weather-side h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .rain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .rain-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .rain-list .rain-time {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .rain-list .rain-amount {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .rain-list .rain-symbol {
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+  }
+  .flag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gray-soft);
+    color: #4b463d;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .flag.warn {
+    background: var(--amber-soft);
+    color: #6b4d1f;
+  }
+  .flag.info {
+    background: var(--blue-soft);
+    color: #23466b;
+  }
+  .candidate-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+  }
+  .candidate {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 2.4vw, 26px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .candidate-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+  }
+  .candidate-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .candidate h3 {
+    margin: 0;
+    font-size: clamp(1.08rem, 1.8vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .candidate-label {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .item-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .item-list li {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .item-list li.essential {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #6b3f2a;
+  }
+  .reason-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .reason-list li {
+    position: relative;
+    padding-left: 18px;
+    color: #3a362e;
+    font-size: 0.94rem;
+  }
+  .reason-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+  .candidate .select {
+    margin-top: auto;
+    width: 100%;
+    font: inherit;
+    font-weight: 800;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .candidate .select:hover { background: #86492f; }
+  .notification {
+    padding: clamp(18px, 2.6vw, 30px);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(33, 31, 27, 0.06);
+  }
+  .notif-time {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .notif-title {
+    margin: 0 0 8px;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 800;
+  }
+  .notif-body {
+    margin: 0;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+  }
+  .notif-meta {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .history-list {
+    display: grid;
+    gap: 12px;
+  }
+  .history-item {
+    padding: clamp(16px, 2.2vw, 24px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .history-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 12px;
+    margin: 0 0 8px;
+  }
+  .history-date {
+    color: var(--accent);
+    font-size: 0.86rem;
+    font-weight: 800;
+  }
+  .history-city {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .history-item h3 {
+    margin: 0 0 6px;
+    font-size: 1.12rem;
+    font-weight: 800;
+  }
+  .history-meta {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .history-items {
+    margin: 0 0 10px;
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+  .history-item details {
+    margin-top: 8px;
+  }
+  .history-item summary {
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .history-item summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .history-item .reason-list {
+    margin: 10px 0 0;
+  }
+  .empty {
+    margin: 0;
+    padding: 22px;
+    border: 1px dashed var(--line);
+    border-radius: 14px;
+    color: var(--muted);
+    background: rgba(251, 249, 244, 0.6);
+  }
+  footer {
+    margin-top: clamp(28px, 5vw, 56px);
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 760px) {
+    .weather-grid { grid-template-columns: 1fr; }
+    .weather-main { border-right: 0; border-bottom: 1px solid var(--line); }
+    .weather-facts { grid-template-columns: 1fr 1fr; }
+    .weather-facts div:last-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) {
+    .weather-facts { grid-template-columns: 1fr; }
+    .weather-facts div:last-child { grid-column: auto; }
+    .settings-actions { align-items: flex-start; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    .card, .candidate, .notification, .history-item { border: 1px solid #999; box-shadow: none; }
+    .candidate .select, .ghost { display: none; }
+    details { open: true; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">아침 6시 · 날씨 확인 후 옷 고르기</p>
+    <h1>오늘 날씨로 입을 옷 고르기</h1>
+    <p class="lead">지역과 활동, 꾸밈 정도, 패션 스타일을 고르면 후보 3벌과 이유를 보여 줘요. 고른 기록은 이 브라우저에 최근 3건만 남아요.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="settings-title">
+    <div class="sec-head">
+      <span class="sec-num">설정</span>
+      <h2 id="settings-title">언제, 어디서, 어떻게 입을까요</h2>
+      <p class="sec-note">바꿀 때마다 추천이 다시 계산돼요. 설정은 브라우저에 저장돼요.</p>
+    </div>
+    <div class="form-grid">
+      <label class="field">도시
+        <select id="city">
+          <option value="서울">서울</option>
+          <option value="부산">부산</option>
+          <option value="대구">대구</option>
+          <option value="인천">인천</option>
+          <option value="광주">광주</option>
+          <option value="대전">대전</option>
+          <option value="울산">울산</option>
+          <option value="세종">세종</option>
+          <option value="수원">수원</option>
+          <option value="제주">제주</option>
+        </select>
+      </label>
+      <label class="field">활동 (움직임 정도)
+        <input id="activity" type="range" min="1" max="5" step="1" value="3">
+        <span class="range-labels">
+          <span>1점 · 거의 움직이지 않음</span>
+          <span id="activity-value">3점 · 보통</span>
+          <span>5점 · 계속 움직임</span>
+        </span>
+      </label>
+      <label class="field">꾸밈 정도
+        <select id="dress">
+          <option value="plain">안꾸</option>
+          <option value="soft" selected>꾸안꾸</option>
+          <option value="dressed">꾸꾸</option>
+        </select>
+      </label>
+      <label class="field">선호하는 패션 스타일
+        <select id="fashion">
+          <option value="masculine" selected>남성 스타일</option>
+          <option value="feminine">여성 스타일</option>
+          <option value="unisex">유니섹스</option>
+        </select>
+      </label>
+    </div>
+    <div class="settings-actions">
+      <p class="note" id="settings-note">기본값은 서울·활동 3·꾸안꾸·남성 스타일이에요.</p>
+      <button type="button" id="reset-settings" class="ghost">기본값으로</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="weather-title">
+    <div class="sec-head">
+      <span class="sec-num">날씨</span>
+      <h2 id="weather-title">지금 확인할 날씨</h2>
+      <p class="sec-note" id="weather-time"></p>
+    </div>
+    <div class="weather-grid">
+      <div class="weather-main">
+        <p class="temp"><span id="temp">-</span><small>°C</small></p>
+        <p class="apparent">체감 <span id="apparent">-</span>°C</p>
+        <dl class="weather-facts">
+          <div><dt>바람</dt><dd id="wind">-</dd></div>
+          <div><dt>현재 강수</dt><dd id="precip">-</dd></div>
+          <div><dt>하늘</dt><dd id="sky">-</dd></div>
+        </dl>
+      </div>
+      <div class="weather-side">
+        <h3>비/눈 시점과 양</h3>
+        <ul id="rain-list" class="rain-list"></ul>
+        <p class="note" id="rain-empty" hidden>지금부터 12시간 안에 비나 눈 예보가 없어요.</p>
+        <div class="flags" id="flags"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="candidates-title">
+    <div class="sec-head">
+      <span class="sec-num">추천</span>
+      <h2 id="candidates-title">오늘 입을 옷차림 후보 3벌</h2>
+      <p class="sec-note" id="candidates-note"></p>
+    </div>
+    <div id="candidate-list" class="candidate-list"></div>
+  </section>
+
+  <section aria-labelledby="preview-title">
+    <div class="sec-head">
+      <span class="sec-num">알림</span>
+      <h2 id="preview-title">알림 문구 미리보기</h2>
+      <p class="sec-note">실제 05시대 발송은 서버 스케줄이 필요해서 이번 화면에는 없어요.</p>
+    </div>
+    <div class="notification" aria-live="polite">
+      <p class="notif-time">오전 5:00</p>
+      <p class="notif-title">오늘 아침 옷차림 추천</p>
+      <p class="notif-body" id="notif-body"></p>
+      <p class="notif-meta" id="notif-meta"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="history-title">
+    <div class="sec-head">
+      <span class="sec-num">기록</span>
+      <h2 id="history-title">고른 기록</h2>
+      <p class="sec-note">최근 3건까지만 남아요. 새로 고르면 가장 오래된 기록이 밀려요.</p>
+    </div>
+    <div id="history-list" class="history-list"></div>
+  </section>
+
+  <footer>
+    <p class="note">예보 값은 서버가 API로 가져온 실제 예보예요. 설정에 따라 추천이 달라져요. 개인 정보는 받지 않고 저장하지 않아요.</p>
+  </footer>
+</main>
+
+<script>
+  const DEFAULTS = { city: '서울', activity: '3', dress: 'soft', fashion: 'masculine' };
+  const SETTINGS_KEY = 'outfit-settings-v1';
+  const HISTORY_KEY = 'outfit-history-v1';
+  const CITIES = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '수원', '제주'];
+  const RECOMMEND_API = '/api/recommend';
+
+  const FASHION_STYLES = {
+    masculine: {
+      label: '남성 스타일', silhouette: '직선적이고 구조적인 실루엣',
+      tops: { hot: '반팔 폴로 셔츠', mild: '옥스퍼드 셔츠', cool: '니트', warm: '니트' },
+      bottoms: { active: '치노 팬츠', normal: '스트레이트 슬랙스', warm: '기모 팬츠' },
+      altTops: { normal: '폴로 셔츠', styled: '셔츠' },
+      altBottoms: { normal: '데님 팬츠', styled: '와이드 데님' },
+      outerwear: ['바람막이', '블루종', '코트'],
+      shoes: { active: '스니커즈', normal: '더비 슈즈' }
+    },
+    feminine: {
+      label: '여성 스타일', silhouette: '다양한 실루엣과 디테일',
+      tops: { hot: '반팔 블라우스', mild: '블라우스', cool: '보트넥 니트', warm: '보트넥 니트' },
+      bottoms: { active: '데님 팬츠', normal: '부츠컷 슬랙스', warm: '기모 팬츠' },
+      altTops: { normal: '셔츠', styled: '니트 블라우스' },
+      altBottoms: { normal: '와이드 데님', styled: '스커트' },
+      outerwear: ['바람막이', '트위드 재킷', '코트'],
+      shoes: { active: '스니커즈', normal: '플랫 슈즈' }
+    },
+    unisex: {
+      label: '유니섹스', silhouette: '성별 구분이 적은 범용적인 디자인',
+      tops: { hot: '반팔 기본 티셔츠', mild: '기본 티셔츠', cool: '맨투맨', warm: '맨투맨' },
+      bottoms: { active: '조거 팬츠', normal: '와이드 데님', warm: '기모 팬츠' },
+      altTops: { normal: '셔츠', styled: '후드 집업' },
+      altBottoms: { normal: '치노 팬츠', styled: '스트레이트 데님' },
+      outerwear: ['바람막이', '후드 집업', '패딩'],
+      shoes: { active: '러닝화', normal: '스니커즈' }
+    }
+  };
+
+  const DRESS_LABELS = { plain: '안꾸', soft: '꾸안꾸', dressed: '꾸꾸' };
+  const FASHION_LABELS = { masculine: '남성 스타일', feminine: '여성 스타일', unisex: '유니섹스' };
+  const SKY_LABELS = {
+    partlycloudy_day: '구름 조금', partlycloudy_night: '구름 조금', cloudy: '흐림',
+    fair_day: '맑음', fair_night: '맑음', clearsky_day: '맑음', clearsky_night: '맑음',
+    lightrain: '약한 비', rain: '비', snow: '눈'
+  };
+
+  const cityInput = document.getElementById('city');
+  const activityInput = document.getElementById('activity');
+  const dressInput = document.getElementById('dress');
+  const fashionInput = document.getElementById('fashion');
+  const activityValue = document.getElementById('activity-value');
+  const settingsNote = document.getElementById('settings-note');
+  const weatherTime = document.getElementById('weather-time');
+  const tempEl = document.getElementById('temp');
+  const apparentEl = document.getElementById('apparent');
+  const windEl = document.getElementById('wind');
+  const precipEl = document.getElementById('precip');
+  const skyEl = document.getElementById('sky');
+  const rainList = document.getElementById('rain-list');
+  const rainEmpty = document.getElementById('rain-empty');
+  const flagsEl = document.getElementById('flags');
+  const candidateList = document.getElementById('candidate-list');
+  const candidatesNote = document.getElementById('candidates-note');
+  const notifBody = document.getElementById('notif-body');
+  const notifMeta = document.getElementById('notif-meta');
+  const historyList = document.getElementById('history-list');
+  const resetButton = document.getElementById('reset-settings');
+
+  let settings = { ...DEFAULTS };
+  let weather = null;
+  let candidates = [];
+  let loading = false;
+  let error = null;
+  let requestId = 0;
+  const controllers = new Map();
+
+  function topFor(style, temp) {
+    if (temp == null || temp >= 23) return style.tops.hot;
+    if (temp >= 18) return style.tops.mild;
+    if (temp >= 12) return style.tops.cool;
+    return style.tops.warm;
+  }
+  function bottomFor(style, activity, temp) {
+    if (activity >= 4) return style.bottoms.active;
+    if (temp != null && temp <= 5) return style.bottoms.warm;
+    return style.bottoms.normal;
+  }
+  function shoeFor(style, activity) {
+    return activity >= 4 ? style.shoes.active : style.shoes.normal;
+  }
+  function outerFor(style, temp, windy) {
+    if (windy) return '바람막이';
+    if (temp != null && temp <= 5) return style.outerwear[2];
+    if (temp != null && temp <= 12) return style.outerwear[1];
+    return null;
+  }
+
+  function formatTime(iso) {
+    if (!iso) return '시간 정보 없음';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '시간 정보 없음';
+    const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    const hour = parts.find(p => p.type === 'hour')?.value || '';
+    const minute = parts.find(p => p.type === 'minute')?.value || '';
+    return hour + ':' + minute;
+  }
+  function formatDateTime(iso) {
+    if (!iso) return '날짜 정보 없음';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '날짜 정보 없음';
+    const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    const year = parts.find(p => p.type === 'year')?.value || '';
+    const month = parts.find(p => p.type === 'month')?.value || '';
+    const day = parts.find(p => p.type === 'day')?.value || '';
+    const hour = parts.find(p => p.type === 'hour')?.value || '';
+    const minute = parts.find(p => p.type === 'minute')?.value || '';
+    return `${year}. ${month}. ${day}. ${hour}:${minute}`;
+  }
+
+  function fetchRecommendation(city, activity, dress, fashion) {
+    const id = ++requestId;
+    const controller = new AbortController();
+    controllers.set(id, controller);
+    loading = true;
+    error = null;
+    let timeoutReached = false;
+    renderError();
+
+    const timeoutTimer = setTimeout(() => {
+      if (id === requestId && !controller.signal.aborted) {
+        timeoutReached = true;
+        controller.abort();
+      }
+    }, 15000);
+
+    fetch(RECOMMEND_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, activity, style: dress, fashion_style: fashion }),
+      signal: controller.signal
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (id !== requestId) return;
+        controllers.delete(id);
+        clearTimeout(timeoutTimer);
+        if (!data || data.error) {
+          error = data?.error || '알 수 없는 오류가 발생했어요.';
+          loading = false;
+          renderError();
+          return;
+        }
+        weather = data.forecast;
+        candidates = data.options || [];
+        loading = false;
+        error = null;
+        renderAll();
+      })
+      .catch((err) => {
+        if (id !== requestId) return;
+        controllers.delete(id);
+        clearTimeout(timeoutTimer);
+        if (err.name === 'AbortError') {
+          if (timeoutReached) {
+            error = '날씨 정보를 가져오는 데 시간이 오래 걸리고 있어요. 잠시 후 다시 시도해 주세요.';
+            loading = false;
+            renderError();
+          }
+          return;
+        }
+        error = '날씨 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+        loading = false;
+        renderError();
+      });
+  }
+
+  function renderError() {
+    candidateList.replaceChildren();
+    notifBody.textContent = '';
+    notifMeta.textContent = '';
+    if (!loading && !error) return;
+
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    if (loading) {
+      empty.textContent = '날씨 정보를 가져오는 중이에요. 잠시만 기다려 주세요.';
+    } else {
+      empty.textContent = error + ' 아래에서 다시 시도해 주세요.';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'select';
+      retry.style.marginTop = '12px';
+      retry.textContent = '다시 불러오기';
+      retry.addEventListener('click', () => fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion));
+      empty.appendChild(retry);
+    }
+    candidateList.appendChild(empty);
+    if (!loading) {
+      notifBody.textContent = '추천을 준비하지 못했어요.';
+      notifMeta.textContent = '날씨 정보를 다시 확인해 주세요.';
+    }
+  }
+
+  function renderWeather() {
+    if (!weather) return;
+    weatherTime.textContent = `기준 시각 ${formatTime(weather.time)} · ${settings.city}`;
+    tempEl.textContent = weather.temperature != null ? weather.temperature.toFixed(1) : '—';
+    apparentEl.textContent = weather.apparent_temperature != null ? weather.apparent_temperature.toFixed(1) : '—';
+    windEl.textContent = weather.windSpeed != null ? `${weather.windSpeed.toFixed(1)} m/s` : '—';
+    precipEl.textContent = weather.precipitation != null ? `${weather.precipitation.toFixed(1)}mm` : '—';
+    skyEl.textContent = weather.symbol ? (SKY_LABELS[weather.symbol] || weather.symbol) : '—';
+
+    rainList.replaceChildren();
+    const periods = (weather.rain && weather.rain.periods) ? weather.rain.periods : [];
+    if (!periods.length) {
+      rainEmpty.hidden = false;
+    } else {
+      rainEmpty.hidden = true;
+      periods.forEach((period) => {
+        const li = document.createElement('li');
+        const time = document.createElement('span');
+        time.className = 'rain-time';
+        time.textContent = `${formatDateTime(period.start_utc)}–${formatDateTime(period.end_utc)}`;
+        const amount = document.createElement('span');
+        amount.className = 'rain-amount';
+        amount.textContent = `${period.amount_mm.toFixed(1)}mm`;
+        const symbol = document.createElement('span');
+        symbol.className = 'rain-symbol';
+        symbol.textContent = period.symbol_code ? (SKY_LABELS[period.symbol_code] || period.symbol_code) : '비/눈';
+        li.append(time, amount, symbol);
+        rainList.appendChild(li);
+      });
+    }
+
+    const flags = [];
+    if (weather.rain && weather.rain.has_precipitation) flags.push({ text: '비/눈 예보', cls: 'warn' });
+    if (weather.windSpeed != null && weather.windSpeed >= 8) flags.push({ text: '바람 8.0m/s 이상', cls: 'warn' });
+    if (weather.temperature != null && weather.temperature <= 1) flags.push({ text: '1도 이하', cls: 'warn' });
+    else if (weather.temperature != null && weather.temperature <= 5) flags.push({ text: '5도 이하', cls: 'warn' });
+    if (!flags.length) flags.push({ text: '무난한 날씨예요', cls: 'info' });
+    flagsEl.replaceChildren(...flags.map((flag) => {
+      const span = document.createElement('span');
+      span.className = `flag ${flag.cls}`;
+      span.textContent = flag.text;
+      return span;
+    }));
+  }
+
+  function renderCandidates() {
+    candidateList.replaceChildren();
+    if (!candidates.length) return;
+    candidates.forEach((candidate, index) => {
+      const card = document.createElement('article');
+      card.className = 'candidate';
+      const top = document.createElement('div');
+      top.className = 'candidate-top';
+      const num = document.createElement('span');
+      num.className = 'candidate-index';
+      num.textContent = String(index + 1);
+      const title = document.createElement('h3');
+      title.textContent = candidate.name;
+      top.append(num, title);
+
+      const label = document.createElement('p');
+      label.className = 'candidate-label';
+      label.textContent = `${FASHION_LABELS[settings.fashion] || settings.fashion} · ${DRESS_LABELS[settings.dress] || settings.dress} · 활동 ${settings.activity}점`;
+
+      const items = document.createElement('ul');
+      items.className = 'item-list';
+      (candidate.items || []).forEach((item) => {
+        const li = document.createElement('li');
+        if (item === '우산' || item === '목도리' || item === '모자') li.classList.add('essential');
+        li.textContent = item;
+        items.appendChild(li);
+      });
+
+      const reasons = document.createElement('ul');
+      reasons.className = 'reason-list';
+      (candidate.reasons || []).forEach((reason) => {
+        const li = document.createElement('li');
+        li.textContent = reason;
+        reasons.appendChild(li);
+      });
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'select';
+      button.textContent = '이 옷차림으로 고르기';
+      button.addEventListener('click', () => selectOption(candidate));
+
+      card.append(top, label, items, reasons, button);
+      candidateList.appendChild(card);
+    });
+    const time = weather ? formatTime(weather.time) : '—';
+    candidatesNote.textContent = `${settings.city} · ${time} 기준 · ${candidates.length}벌`;
+  }
+
+  function selectOption(candidate) {
+    if (!weather || loading) return;
+    const record = {
+      date: new Date().toISOString(),
+      city: settings.city,
+      activity: Number(settings.activity),
+      style: settings.dress,
+      fashionStyle: settings.fashion,
+      option: {
+        name: candidate.name,
+        items: [...(candidate.items || [])],
+        reasons: [...(candidate.reasons || [])]
+      },
+      weather: {
+        temperature_c: weather.temperature != null ? weather.temperature : null,
+        wind_speed_m_s: weather.windSpeed != null ? weather.windSpeed : null,
+        precipitation_mm: weather.precipitation != null ? weather.precipitation : null,
+        rain_periods: (weather.rain && weather.rain.periods ? weather.rain.periods : []).map((p) => ({
+          start: p.start_local,
+          end: p.end_local,
+          amount_mm: p.amount_mm,
+          symbols: p.symbol_code ? [p.symbol_code] : []
+        }))
+      }
+    };
+    const records = loadHistory();
+    records.unshift(record);
+    saveHistory(records);
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const records = loadHistory();
+    historyList.replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = '아직 고른 기록이 없어요. 후보 카드에서 ‘이 옷차림으로 고르기’를 눌러 보세요.';
+      historyList.appendChild(empty);
+      return;
+    }
+    records.forEach((record) => {
+      const article = document.createElement('article');
+      article.className = 'history-item';
+      const top = document.createElement('div');
+      top.className = 'history-top';
+      const date = document.createElement('span');
+      date.className = 'history-date';
+      date.textContent = formatDateTime(record.date);
+      const city = document.createElement('span');
+      city.className = 'history-city';
+      city.textContent = `${record.city} · 활동 ${record.activity}점 · ${DRESS_LABELS[record.style] || record.style} · ${FASHION_LABELS[record.fashionStyle] || record.fashionStyle}`;
+      top.append(date, city);
+      const title = document.createElement('h3');
+      title.textContent = record.option.name;
+      const items = document.createElement('p');
+      items.className = 'history-items';
+      items.textContent = record.option.items.join(' · ');
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = '추천 이유 보기';
+      const reasons = document.createElement('ul');
+      reasons.className = 'reason-list';
+      record.option.reasons.forEach((reason) => {
+        const li = document.createElement('li');
+        li.textContent = reason;
+        reasons.appendChild(li);
+      });
+      details.append(summary, reasons);
+      article.append(top, title, items, details);
+      historyList.appendChild(article);
+    });
+  }
+
+  function renderNotification() {
+    const first = candidates[0];
+    if (!first || !weather) {
+      notifBody.textContent = '';
+      notifMeta.textContent = '';
+      return;
+    }
+    const umbrella = first.items.includes('우산') ? '포함' : '없음';
+    const rainText = (weather.rain && weather.rain.periods && weather.rain.periods.length)
+      ? ` ${weather.rain.periods.map((p) => `${formatTime(p.start_local)}–${formatTime(p.end_local)} ${p.amount_mm.toFixed(1)}mm`).join(', ')} 비/눈 예보`
+      : ' 지금 비/눈 예보 없음';
+    notifBody.textContent = `${settings.city} · ${formatTime(weather.time)} 기준 ${weather.temperature != null ? weather.temperature.toFixed(1) + '°C' : '—'}, 바람 ${weather.windSpeed != null ? weather.windSpeed.toFixed(1) + 'm/s' : '—'}${rainText}. 추천: ${first.name} (${first.items.join('·')}). 우산: ${umbrella}.`;
+    notifMeta.textContent = '알림 본문에 추천 복장과 우산 유무를 담았어요. 첫 후보를 기준으로 보여 줘요.';
+  }
+
+  function renderAll() {
+    renderWeather();
+    renderCandidates();
+    renderNotification();
+    renderHistory();
+    activityValue.textContent = `${settings.activity}점`;
+    settingsNote.textContent = settings.city === DEFAULTS.city && settings.activity === DEFAULTS.activity && settings.dress === DEFAULTS.dress && settings.fashion === DEFAULTS.fashion
+      ? '기본값은 서울·활동 3·꾸안꾸·남성 스타일이에요.'
+      : `지금은 ${settings.city}·활동 ${settings.activity}점·${DRESS_LABELS[settings.dress] || settings.dress}·${FASHION_LABELS[settings.fashion] || settings.fashion} 설정이에요.`;
+  }
+
+  function applySettings(next) {
+    settings = { ...DEFAULTS, ...next };
+    cityInput.value = settings.city;
+    activityInput.value = settings.activity;
+    dressInput.value = settings.dress;
+    fashionInput.value = settings.fashion;
+    fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return { ...DEFAULTS };
+      const parsed = JSON.parse(raw);
+      const next = { ...DEFAULTS };
+      if (CITIES.includes(parsed.city)) next.city = parsed.city;
+      if (['1', '2', '3', '4', '5'].includes(String(parsed.activity))) next.activity = String(parsed.activity);
+      if (['plain', 'soft', 'dressed'].includes(parsed.dress)) next.dress = parsed.dress;
+      if (['masculine', 'feminine', 'unisex'].includes(parsed.fashion)) next.fashion = parsed.fashion;
+      return next;
+    } catch { return { ...DEFAULTS }; }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      settingsNote.textContent = '설정을 저장하지 못했어요. 이 브라우저에서 저장이 막혀 있을 수 있어요.';
+    }
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((r) => r && r.date && r.option && Array.isArray(r.option.items)).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+    } catch { return []; }
+  }
+
+  function saveHistory(records) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(records.slice(0, 3)));
+    } catch {
+      historyList.innerHTML = '<p class="empty">기록을 저장하지 못했어요. 이 브라우저에서 저장이 막혀 있을 수 있어요.</p>';
+    }
+  }
+
+  let activityDebounceTimer = null;
+  cityInput.addEventListener('change', () => {
+    settings.city = cityInput.value;
+    saveSettings();
+    fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
+  });
+  dressInput.addEventListener('change', () => {
+    settings.dress = dressInput.value;
+    saveSettings();
+    fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
+  });
+  fashionInput.addEventListener('change', () => {
+    settings.fashion = fashionInput.value;
+    saveSettings();
+    fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
+  });
+  activityInput.addEventListener('input', () => {
+    settings.activity = activityInput.value;
+    activityValue.textContent = `${settings.activity}점`;
+    saveSettings();
+    if (activityDebounceTimer) clearTimeout(activityDebounceTimer);
+    activityDebounceTimer = setTimeout(() => fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion), 400);
+  });
+  resetButton.addEventListener('click', () => applySettings(DEFAULTS));
+  applySettings(loadSettings());
+</script>
+</body>
+</html>

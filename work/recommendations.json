@@ -1,0 +1,190 @@
+{
+  "task": 2,
+  "input": {
+    "weather_data": "work/normalized-weather.json",
+    "city": "서울",
+    "activity": 3,
+    "style": "꾸안꾸",
+    "style_key": "soft",
+    "fashion_style": "masculine"
+  },
+  "data_structure": {
+    "city": "서울",
+    "activity": 3,
+    "style": "soft",
+    "fashion_style": "masculine"
+  },
+  "weather_used": {
+    "time_local": "2026-12-23T13:00:00+09:00",
+    "temperature_c": 7.6,
+    "apparent_temperature_c": 5.5,
+    "wind_speed_m_s": 3.2,
+    "wind_direction_deg": 198.5,
+    "precipitation_mm": 0.0,
+    "rain_soon": true,
+    "rain_amount_mm": 0.3,
+    "rain_periods": [
+      {
+        "start_local": "2026-12-23T19:00:00+09:00",
+        "end_local": "2026-12-23T21:00:00+09:00",
+        "amount_mm": 0.3,
+        "symbol_code": "lightrain"
+      }
+    ]
+  },
+  "rules": {
+    "rain_or_snow": {
+      "triggered": true,
+      "evidence": "향후 12시간 예보에 19:00–21:00 KST 0.3mm 비(lightrain)가 있어요"
+    },
+    "wind": {
+      "triggered": false,
+      "wind_speed_m_s": 3.2,
+      "threshold_m_s": 8.0
+    },
+    "temperature": {
+      "triggered": false,
+      "temperature_c": 7.6,
+      "cold_threshold_c": 5,
+      "very_cold_threshold_c": 1
+    },
+    "activity": {
+      "triggered": true,
+      "activity": 3,
+      "evidence": "활동 3에 맞춰 바지와 신발 구성을 골랐어요"
+    },
+    "dress": {
+      "triggered": true,
+      "style": "soft",
+      "evidence": "꾸안꾸에 맞춰 대안 상의·하의 선택에 반영했어요"
+    },
+    "fashion_style": {
+      "triggered": true,
+      "fashion_style": "masculine",
+      "evidence": "남성 스타일의 아이템 유형·핏·실루엣을 반영했어요"
+    },
+    "priority": [
+      "날씨",
+      "활동량",
+      "꾸밈 정도 및 패션 스타일"
+    ]
+  },
+  "candidates": [
+    {
+      "name": "남성 스타일 기본",
+      "items": [
+        "니트",
+        "스트레이트 슬랙스",
+        "블루종",
+        "더비 슈즈",
+        "우산"
+      ],
+      "reasons": [
+        "남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요",
+        "꾸안꾸에 맞춰 색과 조합을 차분하게 맞췄어요",
+        "활동에 맞춰 편한 바지와 신발을 골랐어요",
+        "기온과 바람에 맞춰 겉옷을 넣었어요",
+        "비/눈이 올 수 있어 우산을 넣었어요"
+      ]
+    },
+    {
+      "name": "남성 스타일 + 다른 상의",
+      "items": [
+        "폴로 셔츠",
+        "스트레이트 슬랙스",
+        "블루종",
+        "더비 슈즈",
+        "우산"
+      ],
+      "reasons": [
+        "남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요",
+        "꾸안꾸에 맞춰 색과 조합을 차분하게 맞췄어요",
+        "활동에 맞춰 편한 바지와 신발을 골랐어요",
+        "같은 스타일에서 상의만 바꾼 구성이에요",
+        "기온과 바람에 맞춰 겉옷을 넣었어요",
+        "비/눈이 올 수 있어 우산을 넣었어요"
+      ]
+    },
+    {
+      "name": "남성 스타일 + 다른 하의",
+      "items": [
+        "니트",
+        "치노 팬츠",
+        "블루종",
+        "더비 슈즈",
+        "우산"
+      ],
+      "reasons": [
+        "남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요",
+        "꾸안꾸에 맞춰 색과 조합을 차분하게 맞췄어요",
+        "활동에 맞춰 편한 바지와 신발을 골랐어요",
+        "같은 스타일에서 하의만 바꾼 구성이에요",
+        "기온과 바람에 맞춰 겉옷을 넣었어요",
+        "비/눈이 올 수 있어 우산을 넣었어요"
+      ]
+    }
+  ],
+  "style_comparison": {
+    "conditions": {
+      "city": "서울",
+      "activity": 3,
+      "style": "soft"
+    },
+    "masculine": {
+      "basic_items": [
+        "니트",
+        "스트레이트 슬랙스",
+        "블루종",
+        "더비 슈즈",
+        "우산"
+      ]
+    },
+    "feminine": {
+      "basic_items": [
+        "보트넥 니트",
+        "부츠컷 슬랙스",
+        "트위드 재킷",
+        "플랫 슈즈",
+        "우산"
+      ]
+    },
+    "unisex": {
+      "basic_items": [
+        "맨투맨",
+        "와이드 데님",
+        "후드 집업",
+        "스니커즈",
+        "우산"
+      ]
+    },
+    "note": "같은 날씨·활동·꾸밈에서도 실제 아이템 구성이 달라지고, 모든 후보에 우산이 포함되어요."
+  },
+  "checks": [
+    {
+      "criterion": "1 비/눈이면 우산이나 방수 겉옷",
+      "ok": true,
+      "evidence": "세 후보 모두 우산을 포함해요."
+    },
+    {
+      "criterion": "2 바람 8.0m/s 이상이면 겉옷",
+      "ok": true,
+      "evidence": "바람 3.2m/s로 기준 미만이라 바람 때문에 추가한 겉옷은 없어요."
+    },
+    {
+      "criterion": "3 5도 이하 따뜻한 겉옷·1도 이하 목도리·모자",
+      "ok": true,
+      "evidence": "기온 7.6도로 기준 초과라 따뜻한 겉옷·목도리·모자는 넣지 않았어요."
+    },
+    {
+      "criterion": "4 활동·꾸밈에 맞는 옷",
+      "ok": true,
+      "evidence": "활동 3과 꾸안꾸에 맞춰 바지·신발과 대안 상의·하의 구성을 골랐어요."
+    },
+    {
+      "criterion": "5 선택한 패션 스타일 반영",
+      "ok": true,
+      "evidence": "남성 스타일의 니트·슬랙스·블루종·더비 슈즈 조합으로 모든 후보를 구성했어요."
+    }
+  ],
+  "notes": "스타일별 아이템은 server.js의 FASHION_STYLES에 정의돼 있어요. 활동은 바지와 신발에, 꾸밈은 대안 상의·하의 선택에 반영했어요."
+}

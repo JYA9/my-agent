@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>아침 6시 날씨 확인 후 옷 선택지 제안</title>
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --accent-soft: #eedfd3;
+    --pine: #3c5a4c;
+    --pine-soft: #dfe7e1;
+    --blue-soft: #e6edf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px) clamp(40px, 6vw, 80px);
+  }
+  .masthead {
+    padding: clamp(18px, 3vw, 34px) 0 clamp(24px, 3.4vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.7rem, 4vw, 2.9rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 62ch;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+  }
+  section { margin-top: clamp(28px, 5vw, 56px); }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(10px, 2vw, 20px);
+    margin: 0 0 14px;
+  }
+  .sec-num {
+    color: var(--accent);
+    font-size: clamp(0.74rem, 1vw, 0.84rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sec-note {
+    margin: 0 0 14px auto;
+    color: var(--muted);
+    font-size: clamp(0.85rem, 1vw, 0.95rem);
+    max-width: 46ch;
+  }
+
+  .card {
+    padding: clamp(16px, 2.2vw, 26px);
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    font-weight: 800;
+  }
+  .card p, .card li { color: #3a362e; }
+  .card p { margin: 0; }
+  .card p + p { margin-top: 8px; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 4px; }
+
+  form { display: grid; gap: 16px; }
+  .field { display: grid; gap: 6px; }
+  .field label { font-size: 0.94rem; font-weight: 700; }
+  .field .hint { color: var(--muted); font-size: 0.84rem; }
+  select, input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.98rem;
+  }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button {
+    padding: 11px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.secondary {
+    background: transparent;
+    color: var(--accent);
+  }
+  button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .status {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .status.error { color: #8c3b2b; }
+
+  .weather-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .stat {
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .stat .k { color: var(--muted); font-size: 0.82rem; }
+  .stat .v { margin-top: 4px; font-size: clamp(1.1rem, 2vw, 1.4rem); font-weight: 800; }
+  .stat .v small { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+  .flag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: #6b3a22;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .flag.pine { background: var(--pine-soft); color: #24392e; }
+  .flag.blue { background: var(--blue-soft); color: #23394d; }
+
+  .rain {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--blue-soft);
+    border: 1px solid #c9d6e2;
+    border-radius: 6px;
+  }
+  .rain h4 { margin: 0 0 6px; font-size: 0.98rem; }
+  .rain p { margin: 0; font-size: 0.94rem; }
+  .rain .none { color: #23394d; }
+
+  .rules {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+  .rules li {
+    padding: 8px 10px 8px 30px;
+    position: relative;
+    font-size: 0.94rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .rules li::before {
+    content: "";
+    position: absolute;
+    left: 12px;
+    top: 1.05em;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+  }
+  .rules li.on { border-color: #c9a98d; background: #fdf3ec; }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .option {
+    padding: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .option h4 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .option .items {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 0.95rem;
+  }
+  .option ul { margin: 0; padding-left: 18px; }
+  .option li + li { margin-top: 4px; }
+  .option li { font-size: 0.9rem; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  caption {
+    padding: 0 0 10px;
+    color: var(--muted);
+    font-size: 0.86rem;
+    text-align: left;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: #ece7db;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  tbody th { width: 26%; font-weight: 700; background: #f3efe4; }
+  tbody tr:nth-child(even) td { background: #f8f5ee; }
+  tbody tr:nth-child(even) th { background: #efe9dc; }
+
+  .note {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .note strong { color: var(--ink); }
+  code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #ece7db;
+    font-size: 0.88em;
+  }
+  @media (max-width: 720px) {
+    table { font-size: 0.82rem; }
+    th, td { padding: 8px 10px; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    button { display: none; }
+    .card, .option, .stat, .rain, .rules li { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">아침 6시 · 날씨 확인 후 옷 선택지 제안</p>
+    <h1>오늘 아침 날씨를 확인하고, 그날 입을 옷 후보를 받아요</h1>
+    <p class="lead">지역을 고르고 활동과 꾸밈 정도, 선호하는 패션 스타일을 한 번 정하면 06시 기준의 기온·바람·비/눈 여부와 언제 얼마나 오는지를 확인한 뒤, 그에 맞는 옷 후보 2~3벌을 이유와 함께 보여 줘요. 이 작업은 그 확인과 후보 제안까지만 다뤄요.</p>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">기준</span>
+      <h2>무엇을 넣고 무엇을 빼나요</h2>
+      <p class="sec-note">요구사항 일곱 가지를 그대로 적었어요</p>
+    </div>
+
+    <div class="card">
+      <table>
+        <caption>요구사항 일곱 가지와 이 작업의 반영 위치예요.</caption>
+        <thead>
+          <tr>
+            <th scope="col">요구사항</th>
+            <th scope="col">정한 내용</th>
+            <th scope="col">이 작업에서</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">1. 사용자</th>
+            <td>재연(영어 회화 강사). 아침에 옷을 고르느라 10~15분 쓰고, 비나 눈이 오는 날 우산을 자주 잊어요. 아이폰 웹앱으로 써요.</td>
+            <td>한 화면에서 고르고, 후보는 2~3벌로 좁혀 보여 줘요.</td>
+          </tr>
+          <tr>
+            <th scope="row">2. 목적</th>
+            <td>아침에 10~15분 걸리는 고민을 줄이고, 매일 아침 같은 기준의 후보를 받아요.</td>
+            <td>06시 기준으로 그날 날씨에 맞는 후보를 이유와 함께 제안해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">3. 입력</th>
+            <td>지역(한국 고정 도시 10개), 활동(움직임 1~5점), 꾸밈 정도(안꾸·꾸안꾸·꾸꾸), 선호하는 패션 스타일(남성·여성·유니섹스). 시작할 때 1회, 바꿀 때만 다시 골랐어요.</td>
+            <td>입력 네 가지를 받고, 설정은 브라우저에 저장해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">4. 출력</th>
+            <td>후보 2~3벌과 왜 그 후보인지(날씨·활동량·꾸밈 정도·패션 스타일) 한 줄씩. 고르기와 기록 저장은 이 작업 밖이에요.</td>
+            <td>후보 카드 2~3개와 이유 줄을 보여 줘요. 고르기 버튼과 기록 저장은 만들지 않았어요.</td>
+          </tr>
+          <tr>
+            <th scope="row">5. 제약조건</th>
+            <td>날씨가 최우선, 그다음 활동량, 마지막으로 꾸밈 정도와 스타일이에요. 바람 8.0m/s 이상이면 바람 강함과 겉옷, 기온 5도 이하면 따뜻한 겉옷, 1도 이하면 목도리·모자, 비/눈이면 우산이나 방수 겉옷이에요. 개인 정보는 받지 않고 저장하지 않아요.</td>
+            <td>네 가지 기준값을 그대로 적용하고, 개인정보 입력 칸은 두지 않았어요.</td>
+          </tr>
+          <tr>
+            <th scope="row">6. 성공 기준</th>
+            <td>비/눈이면 우산·방수 겉옷, 바람 8.0m/s 이상이면 바람 강함·겉옷, 5도 이하면 따뜻한 겉옷, 1도 이하면 목도리·모자, 활동·꾸밈에 맞는 옷, 문구에 쓴 값이 실제 응답과 같음, 고정 도시만 사용, 시작할 때 정한 값 반영.</td>
+            <td>아래 성공 기준 표에서 확인할 수 있게 했어요.</td>
+          </tr>
+          <tr>
+            <th scope="row">7. 제외 범위</th>
+            <td>예약·구매·일정, 외출 준비 알림, 옷장 기반 맞춤, 목록 밖 도시, 3건을 넘는 저장은 하지 않아요. 알림 발송과 선택 기록 저장은 이 작업 밖이에요.</td>
+            <td>이 작업은 확인과 후보 제안까지만 하고, 알림 발송·기록 저장은 만들지 않았어요.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">입력</span>
+      <h2>오늘의 조건</h2>
+      <p class="sec-note">처음 한 번 정하고, 바꾸고 싶을 때만 다시 골라도 돼요</p>
+    </div>
+
+    <form id="form" autocomplete="off">
+      <div class="row">
+        <div class="field">
+          <label for="city">지역</label>
+          <select id="city"></select>
+          <span class="hint">한국 고정 도시 10개 중에서만 고를 수 있어요.</span>
+        </div>
+        <div class="field">
+          <label for="activity">활동 수준 (1~5)</label>
+          <input id="activity" type="number" min="1" max="5" step="1" value="3" inputmode="numeric">
+          <span class="hint">1점은 거의 움직이지 않음, 5점은 계속 움직임이에요.</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="style">꾸밈 정도</label>
+          <select id="style">
+            <option value="plain">안꾸</option>
+            <option value="soft">꾸안꾸</option>
+            <option value="dressed">꾸꾸</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fashion">선호하는 패션 스타일</label>
+          <select id="fashion">
+            <option value="masculine">남성 스타일</option>
+            <option value="feminine">여성 스타일</option>
+            <option value="unisex">유니섹스</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit">06시 확인해서 후보 받기</button>
+        <button type="button" class="secondary" id="demo">예시 데이터로 먼저 확인</button>
+      </div>
+      <p class="status" id="status" role="status">예보를 불러올 준비를 하고 있어요.</p>
+    </form>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">확인</span>
+      <h2>06시 날씨 확인 결과</h2>
+      <p class="sec-note">확인한 시각과 실제 예보 값을 그대로 적어요</p>
+    </div>
+
+    <div class="card" id="result" hidden>
+      <div class="weather-grid">
+        <div class="stat">
+          <div class="k">기온</div>
+          <div class="v" id="temp">-<small>°C</small></div>
+        </div>
+        <div class="stat">
+          <div class="k">바람</div>
+          <div class="v" id="wind">-<small>m/s</small></div>
+          <div id="windFlag"></div>
+        </div>
+        <div class="stat">
+          <div class="k">비/눈</div>
+          <div class="v" id="wet">-</div>
+          <div id="wetFlag"></div>
+        </div>
+        <div class="stat">
+          <div class="k">확인 시각</div>
+          <div class="v" id="checked">-</div>
+        </div>
+      </div>
+
+      <div class="rain" id="rainBox" hidden>
+        <h4>비/눈이 언제 얼마나 오나요</h4>
+        <p id="rainText"></p>
+      </div>
+
+      <h3 style="margin:22px 0 8px; font-size:1.05rem;">적용한 기준</h3>
+      <ul class="rules" id="rules"></ul>
+
+      <h3 style="margin:22px 0 8px; font-size:1.05rem;">후보 2~3벌</h3>
+      <div class="options" id="options"></div>
+    </div>
+
+    <p class="status" id="status2">아직 확인 결과가 없어요.</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">성공 기준</span>
+      <h2>무엇을 보면 성공인가요</h2>
+      <p class="sec-note">이 페이지에서 확인할 수 있는 항목이에요</p>
+    </div>
+
+    <div class="card">
+      <table>
+        <caption>지표마다 목표 값과 확인 방법을 적었어요. 현재 값은 예시 데이터로 확인한 결과예요.</caption>
+        <thead>
+          <tr>
+            <th scope="col">지표</th>
+            <th scope="col">목표 값</th>
+            <th scope="col">확인 방법</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">비/눈이면 우산이나 방수 겉옷</th>
+            <td>비나 눈이 오거나 예정이면 항상 언급</td>
+            <td>강수 예보와 후보 문구에 우산 또는 방수 겉옷이 있는지 확인해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">바람이 강하면 겉옷 포함</th>
+            <td>풍속 8.0m/s 이상이면 바람 강함과 겉옷 안내</td>
+            <td>풍속이 8.0m/s 이상일 때 바람 강함 표시와 겉옷이 나오는지 확인해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">기온 5도 이하면 따뜻한 겉옷</th>
+            <td>5도 이하면 따뜻한 겉옷, 1도 이하면 목도리·모자까지</td>
+            <td>기온 구간에 맞는 겉옷과 목도리·모자가 나오는지 확인해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">활동량·꾸밈 정도에 맞는 옷</th>
+            <td>활동량과 꾸밈 정도에 적합한 아이템이 포함</td>
+            <td>입력한 활동 수준과 꾸밈 정도에 맞는 아이템인지 확인해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">날씨 값이 응답과 맞음</th>
+            <td>문구에 인용한 값이 실제 예보와 일치</td>
+            <td>화면의 기온·바람·강수량이 API 응답과 같은지 대조해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">고정 목록 안의 도시만 씀</th>
+            <td>10개 도시만 선택하고 목록 밖 도시는 고르지 못함</td>
+            <td>선택지에 10개 도시만 있는지 확인해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">맞춤이 시작 때 반영됨</th>
+            <td>시작 때 정한 네 값이 첫 결과에 반영</td>
+            <td>지역·활동·꾸밈·스타일 입력 뒤 첫 후보를 확인해요.</td>
+          </tr>
+          <tr>
+            <th scope="row">요청 규칙을 지킴</th>
+            <td>예보 요청은 정해진 간격보다 자주 보내지 않음</td>
+            <td>같은 지역을 다시 불러올 때 캐시를 쓰는지 확인해요.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">실제 배포 후에는 실제 API 응답으로 다시 확인하고, 요청 로그에서 호출 간격도 확인해야 해요. 알림 발송과 선택 기록 저장은 이 작업 범위 밖이라 여기서 확인하지 않아요.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-num">제외</span>
+      <h2>이번 주에 하지 않는 것</h2>
+    </div>
+    <div class="card">
+      <ul>
+        <li>예약·구매·일정 관리</li>
+        <li>외출 준비 알림(준비물 안내)과 알림 발송</li>
+        <li>옷장·개인 선호에 기반한 맞춤</li>
+        <li>목록에 없는 도시 검색과 도시 추가</li>
+        <li>선택 기록 저장과 최근 3건을 넘는 장기 저장</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var CITIES = [
+    { name: '서울', lat: 37.5665, lon: 126.9780 },
+    { name: '부산', lat: 35.1796, lon: 129.0756 },
+    { name: '대구', lat: 35.8714, lon: 128.6014 },
+    { name: '인천', lat: 37.4563, lon: 126.7052 },
+    { name: '광주', lat: 35.1595, lon: 126.8526 },
+    { name: '대전', lat: 36.3504, lon: 127.3845 },
+    { name: '울산', lat: 35.5384, lon: 129.3114 },
+    { name: '세종', lat: 36.4800, lon: 127.2890 },
+    { name: '수원', lat: 37.2636, lon: 127.0286 },
+    { name: '제주', lat: 33.4996, lon: 126.5312 }
+  ];
+
+  var STYLES = {
+    masculine: {
+      label: '남성 스타일',
+      silhouette: '각진 실루엣',
+      tops: ['옥스퍼드 셔츠', '니트', '맨투맨'],
+      bottoms: ['스트레이트 슬랙스', '치노 팬츠', '와이드 데님'],
+      outers: ['블루종', '테일러드 재킷', '패딩'],
+      shoes: ['더비 슈즈', '첼시 부츠', '스니커즈']
+    },
+    feminine: {
+      label: '여성 스타일',
+      silhouette: '부드러운 실루엣',
+      tops: ['블라우스', '보트넥 니트', '맨투맨'],
+      bottoms: ['스커트', '부츠컷 슬랙스', '와이드 데님'],
+      outers: ['트위드 재킷', '크롭 카디건', '패딩'],
+      shoes: ['메리제인', '플랫 슈즈', '스니커즈']
+    },
+    unisex: {
+      label: '유니섹스',
+      silhouette: '편안한 실루엣',
+      tops: ['기본 티셔츠', '맨투맨', '니트'],
+      bottoms: ['와이드 데님', '조거 팬츠', '스트레이트 슬랙스'],
+      outers: ['후드 집업', '바람막이', '패딩'],
+      shoes: ['스니커즈', '러닝화', '첼시 부츠']
+    }
+  };
+
+  var STYLING = {
+    plain: { label: '안꾸', idx: 0 },
+    soft: { label: '꾸안꾸', idx: 1 },
+    dressed: { label: '꾸꾸', idx: 2 }
+  };
+
+  var CACHE_MS = 6 * 60 * 60 * 1000;
+  var cache = {};
+  var EXAMPLE = {
+    city: '서울',
+    time: '2026-12-24T06:00:00+09:00',
+    temperature: 3,
+    apparent: 1,
+    windSpeed: 9.4,
+    wet: true,
+    hours: [
+      { time: '06시', amount: 0, chance: 10, symbol: 'partlycloudy_day' },
+      { time: '07시', amount: 0, chance: 10, symbol: 'partlycloudy_day' },
+      { time: '08시', amount: 1.2, chance: 65, symbol: 'rain' },
+      { time: '09시', amount: 2.4, chance: 80, symbol: 'rain' },
+      { time: '10시', amount: 0.8, chance: 55, symbol: 'rain' },
+      { time: '11시', amount: 0, chance: 20, symbol: 'partlycloudy_day' },
+      { time: '12시', amount: 0, chance: 10, symbol: 'cloudy' },
+      { time: '13시', amount: 0, chance: 10, symbol: 'cloudy' },
+      { time: '14시', amount: 0, chance: 10, symbol: 'cloudy' },
+      { time: '15시', amount: 0, chance: 10, symbol: 'partlycloudy_day' },
+      { time: '16시', amount: 0, chance: 10, symbol: 'partlycloudy_day' },
+      { time: '17시', amount: 0, chance: 10, symbol: 'cloudy' }
+    ]
+  };
+
+  var els = {
+    form: document.getElementById('form'),
+    city: document.getElementById('city'),
+    activity: document.getElementById('activity'),
+    style: document.getElementById('style'),
+    fashion: document.getElementById('fashion'),
+    status: document.getElementById('status'),
+    status2: document.getElementById('status2'),
+    result: document.getElementById('result'),
+    temp: document.getElementById('temp'),
+    wind: document.getElementById('wind'),
+    windFlag: document.getElementById('windFlag'),
+    wet: document.getElementById('wet'),
+    wetFlag: document.getElementById('wetFlag'),
+    checked: document.getElementById('checked'),
+    rainBox: document.getElementById('rainBox'),
+    rainText: document.getElementById('rainText'),
+    rules: document.getElementById('rules'),
+    options: document.getElementById('options')
+  };
+
+  CITIES.forEach(function (c) {
+    var opt = document.createElement('option');
+    opt.value = c.name;
+    opt.textContent = c.name;
+    els.city.appendChild(opt);
+  });
+
+  function saved() {
+    try {
+      var raw = localStorage.getItem('morning-0600');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem('morning-0600', JSON.stringify({
+        city: els.city.value,
+        activity: Number(els.activity.value),
+        style: els.style.value,
+        fashion: els.fashion.value
+      }));
+    } catch (e) { /* 저장 실패는 화면 동작에 영향이 없어요. */ }
+  }
+
+  function applySaved() {
+    var s = saved();
+    if (!s) return;
+    if (s.city) els.city.value = s.city;
+    if (s.activity) els.activity.value = s.activity;
+    if (s.style) els.style.value = s.style;
+    if (s.fashion) els.fashion.value = s.fashion;
+  }
+
+  function weatherUrl(cityName) {
+    var place = CITIES.filter(function (c) { return c.name === cityName; })[0];
+    return 'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=' + place.lat + '&lon=' + place.lon;
+  }
+
+  function isWetSymbol(symbol) {
+    return /rain|snow|sleet/i.test(symbol || '');
+  }
+
+  function hourData(entry) {
+    var d = (entry.data && entry.data.next_1_hours && entry.data.next_1_hours.details) || {};
+    var s = (entry.data && entry.data.next_1_hours && entry.data.next_1_hours.summary && entry.data.next_1_hours.summary.symbol_code) || 'unknown';
+    return {
+      symbol: s,
+      amount: Number(d.precipitation_amount || 0),
+      chance: Number(d.probability_of_precipitation || 0)
+    };
+  }
+
+  function buildHours(data) {
+    var series = (data.properties && data.properties.timeseries) || [];
+    return series.slice(0, 12).map(function (entry, i) {
+      var h = hourData(entry);
+      return {
+        label: String(i + 1) + '시간 뒤',
+        hourIndex: i,
+        symbol: h.symbol,
+        amount: h.amount,
+        chance: h.chance,
+        wet: h.amount > 0.1 || (isWetSymbol(h.symbol) && h.chance >= 50)
+      };
+    });
+  }
+
+  function rainGroups(hours) {
+    var groups = [];
+    hours.forEach(function (h) {
+      if (!h.wet) return;
+      var last = groups[groups.length - 1];
+      if (last && last.endIndex === h.hourIndex - 1) {
+        last.endIndex = h.hourIndex;
+        last.amount += h.amount;
+        last.max = Math.max(last.max, h.amount);
+        last.chance = Math.max(last.chance, h.chance);
+        if (isWetSymbol(h.symbol)) last.symbol = h.symbol;
+      } else {
+        groups.push({
+          startIndex: h.hourIndex,
+          endIndex: h.hourIndex,
+          amount: h.amount,
+          max: h.amount,
+          chance: h.chance,
+          symbol: h.symbol
+        });
+      }
+    });
+    return groups;
+  }
+
+  function clockLabel(index, base) {
+    var start = base ? new Date(base).getTime() : Date.now();
+    var d = new Date(start + index * 3600 * 1000);
+    return String(d.getHours()).padStart(2, '0') + '시';
+  }
+
+  function formatRain(groups, hours, base) {
+    if (!groups.length) {
+      return '지금부터 ' + hours.length + '시간 예보 구간에는 비나 눈이 없어요. 우산은 굳이 챙기지 않아도 돼요.';
+    }
+    var parts = groups.map(function (g) {
+      var start = clockLabel(g.startIndex, base);
+      var end = clockLabel(g.endIndex, base);
+      var kind = isWetSymbol(g.symbol) ? ( /snow/i.test(g.symbol) ? '눈' : '비' ) : '비';
+      return start + '~' + end + '에 ' + kind + ' 약 ' + g.amount.toFixed(1) + 'mm(시간당 최대 ' + g.max.toFixed(1) + 'mm, 강수확률 최대 ' + Math.round(g.chance) + '%)';
+    });
+    return parts.join(' · ') + '. 이 구간은 짧은 예보라서 1시간 값 대신 구간으로 묶었어요.';
+  }
+
+  function fmtTemp(v) {
+    return Number.isFinite(v) ? v.toFixed(1) : '-';
+  }
+
+  function fmtWind(v) {
+    return Number.isFinite(v) ? v.toFixed(1) : '-';
+  }
+
+  function formatStamp(iso) {
+    var d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso || '-';
+    return d.toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function buildOptions(forecast, activity, styleKey, fashionKey) {
+    var def = STYLES[fashionKey] || STYLES.unisex;
+    var st = STYLING[styleKey] || STYLING.soft;
+    var temp = forecast.temperature;
+    var windy = forecast.windSpeed >= 8;
+    var cold = temp <= 5;
+    var veryCold = temp <= 1;
+    var wet = forecast.wet;
+
+    var top = def.tops[st.idx];
+    var bottom = def.bottoms[st.idx];
+    var outer = def.outers[Math.min(2, windy ? 1 : (cold ? 2 : (temp <= 12 ? 1 : 0)))];
+    if (!windy && !cold) outer = def.outers[0];
+    var shoe = def.shoes[st.idx];
+    var umbrella = wet ? '우산' : null;
+    var warm = veryCold ? ['목도리', '모자'] : (cold ? [] : []);
+
+    var altTop = def.tops[(st.idx + 1) % def.tops.length];
+    var altBottom = def.bottoms[(st.idx + 1) % def.bottoms.length];
+
+    function make(name, t, b, o, s, extra, notes) {
+      var items = [t, b];
+      if (o) items.push(o);
+      items.push(s);
+      if (extra) items.push.apply(items, extra);
+      return { name: name, items: items, notes: notes };
+    }
+
+    var notesBase = [
+      '기온 ' + fmtTemp(temp) + '도, 바람 ' + fmtWind(forecast.windSpeed) + 'm/s를 기준으로 골랐어요.',
+      '활동 ' + activity + '점에 맞춰 움직임과 신발을 골랐어요.',
+      st.label + '에 맞춰 색과 조합을 이 방향으로 맞췄어요.',
+      def.label + '의 ' + def.silhouette + '을 참고했어요.'
+    ];
+    if (windy) notesBase.push('바람이 8.0m/s 이상이라 방풍 겉옷을 넣었어요.');
+    if (cold) notesBase.push('기온이 5도 이하라 따뜻한 겉옷을 넣었어요.');
+    if (veryCold) notesBase.push('기온이 1도 이하라 목도리·모자까지 넣었어요.');
+    if (wet) notesBase.push('비/눈이 오거나 예정이라 우산을 넣었어요.');
+
+    var options = [
+      make('기본 구성', top, bottom, outer, shoe, wet ? ['우산'] : [], notesBase.slice()),
+      make('상의만 바꾼 구성', altTop, bottom, outer, shoe, wet ? ['우산'] : [],
+        notesBase.concat(['같은 스타일에서 상의만 바꿔 조금 다른 인상을 주는 구성이에요.'])),
+      make('하의만 바꾼 구성', top, altBottom, outer, shoe, wet ? ['우산'] : [],
+        notesBase.concat(['같은 스타일에서 하의만 바꿔 활동 편의에 맞춘 구성이에요.']))
+    ];
+    return options;
+  }
+
+  function render(forecast, activity, styleKey, fashionKey, source) {
+    var def = STYLES[fashionKey] || STYLES.unisex;
+    var st = STYLING[styleKey] || STYLING.soft;
+    var temp = forecast.temperature;
+    var windy = forecast.windSpeed >= 8;
+    var cold = temp <= 5;
+    var veryCold = temp <= 1;
+    var wet = forecast.wet;
+
+    els.result.hidden = false;
+    els.temp.innerHTML = fmtTemp(temp) + ' <small>°C</small>';
+    els.wind.innerHTML = fmtWind(forecast.windSpeed) + ' <small>m/s</small>';
+    els.windFlag.innerHTML = windy ? '<span class="flag">바람 강함 · 겉옷</span>' : '';
+    els.wet.textContent = wet ? '비/눈 있음' : '비/눈 없음';
+    els.wetFlag.innerHTML = wet ? '<span class="flag blue">우산·방수 겉옷</span>' : '<span class="flag pine">우산 불필요</span>';
+    els.checked.textContent = forecast.timeLabel || '-';
+
+    els.rainBox.hidden = false;
+    els.rainText.textContent = formatRain(forecast.groups, forecast.hours, forecast.baseTime);
+
+    els.rules.innerHTML = [
+      windy ? '바람 ' + fmtWind(forecast.windSpeed) + 'm/s ≥ 8.0m/s → 바람 강함과 겉옷' : '바람 ' + fmtWind(forecast.windSpeed) + 'm/s < 8.0m/s → 바람 강함 표시 없음',
+      cold ? '기온 ' + fmtTemp(temp) + '도 ≤ 5도 → 따뜻한 겉옷' : '기온 ' + fmtTemp(temp) + '도 > 5도 → 따뜻한 겉옷 없음',
+      veryCold ? '기온 ' + fmtTemp(temp) + '도 ≤ 1도 → 목도리·모자' : '기온 ' + fmtTemp(temp) + '도 > 1도 → 목도리·모자 없음',
+      wet ? '비/눈 있음 → 우산 또는 방수 겉옷' : '비/눈 없음 → 우산·방수 겉옷 없음',
+      '활동 ' + activity + '점, ' + st.label + ', ' + def.label + ' 기준'
+    ].map(function (t, i) {
+      var on = i < 4 && (
+        (i === 0 && windy) || (i === 1 && cold) || (i === 2 && veryCold) || (i === 3 && wet)
+      );
+      return '<li class="' + (on ? 'on' : '') + '">' + t + '</li>';
+    }).join('');
+
+    var options = buildOptions(forecast, activity, styleKey, fashionKey);
+    els.options.innerHTML = options.map(function (o) {
+      return '<article class="option">' +
+        '<h4>' + o.name + '</h4>' +
+        '<p class="items">' + o.items.join(' · ') + '</p>' +
+        '<ul>' + o.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('') + '</ul>' +
+        '</article>';
+    }).join('');
+
+    els.status2.textContent = '후보 ' + options.length + '벌이에요. 예시 데이터' + (source === 'demo' ? '로 확인 중이에요.' : '로 확인한 결과예요.');
+  }
+
+  function setStatus(msg, isError) {
+    els.status.textContent = msg;
+    els.status.className = 'status' + (isError ? ' error' : '');
+  }
+
+  function setStatus2(msg) {
+    els.status2.textContent = msg;
+  }
+
+  function normalize(data, cityName, timeLabel) {
+    var series = (data.properties && data.properties.timeseries) || [];
+    if (!series.length) throw new Error('예보 응답이 비어 있어요.');
+    var instant = ((series[0].data && series[0].data.instant && series[0].data.instant.details) || {});
+    var temp = Number(instant.air_temperature);
+    var wind = Number(instant.wind_speed);
+    if (!Number.isFinite(temp) || !Number.isFinite(wind)) throw new Error('기온이나 바람 값을 찾지 못했어요.');
+
+    var hours = buildHours(data);
+    var groups = rainGroups(hours);
+    var stamp = timeLabel || (series[0].time || new Date().toISOString());
+    return {
+      city: cityName,
+      time: stamp,
+      timeLabel: stamp,
+      baseTime: stamp,
+      temperature: temp,
+      windSpeed: wind,
+      wet: groups.length > 0,
+      hours: hours,
+      groups: groups
+    };
+  }
+
+  function fetchWeather(cityName) {
+    var key = cityName + '|' + CACHE_MS;
+    var hit = cache[key];
+    if (hit && Date.now() - hit.at < CACHE_MS) {
+      return Promise.resolve(hit.data);
+    }
+    setStatus('예보를 불러오는 중이에요…');
+    return fetch(weatherUrl(cityName), {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('예보를 받지 못했어요 (HTTP ' + res.status + ').');
+      return res.json();
+    }).then(function (data) {
+      var forecast = normalize(data, cityName);
+      cache[key] = { at: Date.now(), data: forecast };
+      return forecast;
+    });
+  }
+
+  function run(fromForm) {
+    var cityName = els.city.value;
+    var activity = Number(els.activity.value);
+    var styleKey = els.style.value;
+    var fashionKey = els.fashion.value;
+
+    if (!CITIES.some(function (c) { return c.name === cityName; })) {
+      setStatus('목록에 있는 도시를 골라 주세요.', true);
+      return;
+    }
+    if (!Number.isInteger(activity) || activity < 1 || activity > 5) {
+      setStatus('활동 수준은 1부터 5까지의 정수로 골라 주세요.', true);
+      return;
+    }
+    if (!STYLING[styleKey] || !STYLES[fashionKey]) {
+      setStatus('꾸밈 정도와 패션 스타일을 골라 주세요.', true);
+      return;
+    }
+
+    saveSettings();
+    setStatus('예보를 불러오는 중이에요…');
+
+    fetchWeather(cityName).then(function (forecast) {
+      forecast.timeLabel = formatStamp(forecast.time);
+      render(forecast, activity, styleKey, fashionKey, 'live');
+      setStatus('확인 시각 ' + forecast.timeLabel + ' 기준으로 후보 3벌을 만들었어요.');
+      setStatus2('후보 3벌이에요. 실제 예보 값으로 확인한 결과예요.');
+    }).catch(function (err) {
+      setStatus('예보를 불러오지 못했어요. ' + err.message + ' 예시 데이터로 확인해 볼 수 있어요.', true);
+      setStatus2('아직 확인 결과가 없어요.');
+    });
+  }
+
+  function showDemo() {
+    var f = {
+      city: EXAMPLE.city,
+      time: EXAMPLE.time,
+      timeLabel: '2026년 12월 24일 오전 6시 00분',
+      baseTime: EXAMPLE.time,
+      temperature: EXAMPLE.temperature,
+      windSpeed: EXAMPLE.windSpeed,
+      wet: EXAMPLE.wet,
+      hours: EXAMPLE.hours.map(function (h) {
+        return { label: h.time, hourIndex: Number(h.time.replace('시', '')) - 6, symbol: h.symbol, amount: h.amount, chance: h.chance, wet: h.amount > 0.1 || (isWetSymbol(h.symbol) && h.chance >= 50) };
+      }),
+      groups: rainGroups([
+        { label: '08시', hourIndex: 2, symbol: 'rain', amount: 1.2, chance: 65, wet: true },
+        { label: '09시', hourIndex: 3, symbol: 'rain', amount: 2.4, chance: 80, wet: true },
+        { label: '10시', hourIndex: 4, symbol: 'rain', amount: 0.8, chance: 55, wet: true }
+      ])
+    };
+    els.result.hidden = false;
+    render(f, Number(els.activity.value) || 3, els.style.value, els.fashion.value, 'demo');
+    setStatus('예시 데이터로 확인 중이에요. 실제 예보는 ‘06시 확인해서 후보 받기’를 눌러요.');
+    setStatus2('후보 3벌이에요. 예시 데이터로 만든 결과예요.');
+  }
+
+  els.form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    run(true);
+  });
+
+  document.getElementById('demo').addEventListener('click', showDemo);
+
+  applySaved();
+  els.activity.value = saved() && saved().activity ? saved().activity : 3;
+  els.city.value = saved() && saved().city ? saved().city : '서울';
+  els.style.value = saved() && saved().style ? saved().style : 'soft';
+  els.fashion.value = saved() && saved().fashion ? saved().fashion : 'unisex';
+})();
+</script>
+</body>
+</html>

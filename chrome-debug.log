@@ -1,0 +1,33 @@
+[1228/082943.208397:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.5196.350451.HNFUIYDXFLCQSYQC: Permission denied (1100)
+[1228/082943.209504:ERROR:third_party/crashpad/crashpad/util/file/file_io.cc:103] ReadExactly: expected 4, observed 0
+[1228/082943.210758:ERROR:third_party/crashpad/crashpad/util/mach/bootstrap.cc:65] bootstrap_check_in org.chromium.crashpad.child_port_handshake.5194.350449.NDMEVLTFEUTSGIRF: Permission denied (1100)
+[1228/082943.211187:ERROR:third_party/crashpad/crashpad/util/file/file_io.cc:103] ReadExactly: expected 4, observed 0
+[1228/082943.211717:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /Users/jaiyeon/Library/Application Support/Google/Chrome for Testing/Crashpad/settings.dat: Operation not permitted (1)
+[1228/082943.211986:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:208] open /Users/jaiyeon/Library/Application Support/Google/Chrome for Testing/Crashpad/settings.dat: Operation not permitted (1)
+Received signal 6
+ [0x000118898208]
+ [0x00011cd7befc]
+ [0x00019fcba140]
+ [0x00019acf095c]
+ [0x00019ad8447c]
+ [0x0001aceb9340]
+ [0x00019fc8a59c]
+ [0x00019fc73620]
+ [0x0001ace89a30]
+ [0x0001ace8984c]
+ [0x0001a576bf30]
+ [0x0001a576cb7c]
+ [0x0001a576bc64]
+ [0x0001a576f3c8]
+ [0x0001a4b2e74c]
+ [0x0001a4b2c6ec]
+ [0x0001a4b2c1dc]
+ [0x000118e80cfc]
+ [0x00011818eb0c]
+ [0x00011818e914]
+ [0x000117326b90]
+ [0x00011691b484]
+ [0x000114fd1628]
+ [0x000102290858]
+ [0x00019ac1cd78]
+[end of stack trace]

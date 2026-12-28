@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>부산·활동 5·꾸꾸 옷차림 추천</title>
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --accent-soft: #eedfd3;
+    --pine: #3c5a4c;
+    --pine-soft: #dfe7e1;
+    --amber-soft: #f2e6cf;
+    --gray-soft: #e8e4dc;
+    --blue-soft: #e6edf5;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px) clamp(40px, 6vw, 80px);
+  }
+  .masthead {
+    padding: clamp(18px, 3vw, 34px) 0 clamp(24px, 3.4vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 66ch;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.1rem);
+  }
+  section { margin-top: clamp(22px, 3.5vw, 40px); }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: clamp(18px, 2.4vw, 30px);
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    margin: 0 0 16px;
+  }
+  .sec-num {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1em;
+    height: 2.1em;
+    padding: 0 0.6em;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.9rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sec-note {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.88rem, 1vw, 0.96rem);
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.4fr);
+    gap: 18px 24px;
+    align-items: start;
+  }
+  .code {
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: #3a362e;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  table.data th, table.data td {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.data thead th {
+    background: var(--gray-soft);
+    color: #4b463d;
+    font-size: 0.82rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  table.data tbody th {
+    width: 15%;
+    background: rgba(232, 228, 220, 0.45);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  table.data tbody tr:nth-child(even) td { background: rgba(251, 249, 244, 0.6); }
+  table.data td code, table.data th code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--gray-soft);
+    color: #4b463d;
+    font-size: 0.86em;
+  }
+  .note {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: clamp(0.9rem, 1.05vw, 1rem);
+  }
+  .note strong { color: var(--ink); }
+  .weather-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  .weather-main {
+    padding: clamp(18px, 2.6vw, 30px);
+    border-right: 1px solid var(--line);
+  }
+  .weather-side {
+    padding: clamp(18px, 2.6vw, 30px);
+  }
+  .temp {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: clamp(3rem, 7vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .temp small {
+    margin-top: 0.55em;
+    font-size: 0.35em;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .apparent {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .weather-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 22px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .weather-facts div { min-width: 0; }
+  .weather-facts dt {
+    margin: 0 0 3px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .weather-facts dd {
+    margin: 0;
+    font-size: clamp(0.98rem, 1.4vw, 1.1rem);
+    font-weight: 700;
+  }
+  .weather-side h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .rain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .rain-list li {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.94rem;
+  }
+  .rain-list li.rain-empty {
+    color: var(--muted);
+    background: rgba(251, 249, 244, 0.7);
+  }
+  .flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+  }
+  .flag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gray-soft);
+    color: #4b463d;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .flag.info {
+    background: var(--blue-soft);
+    color: #23466b;
+  }
+  .candidate-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+  }
+  .candidate {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 2.4vw, 26px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .candidate-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+  }
+  .candidate-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .candidate h3 {
+    margin: 0;
+    font-size: clamp(1.08rem, 1.8vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .candidate-label {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .candidate-summary {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    background: #fff;
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+  .candidate details {
+    margin-top: auto;
+  }
+  .candidate summary {
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .candidate .reason-list {
+    margin: 10px 0 0;
+  }
+  .item-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .item-list li {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .item-list li.essential {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #6b3f2a;
+  }
+  .reason-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .reason-list li {
+    position: relative;
+    padding-left: 18px;
+    color: #3a362e;
+    font-size: 0.94rem;
+  }
+  .reason-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+  table.data.rules td:first-child { width: 28%; }
+  table.data.rules th:nth-child(2), table.data.rules td:nth-child(2) {
+    width: 18%;
+    white-space: nowrap;
+  }
+  .notification {
+    padding: clamp(18px, 2.6vw, 30px);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(33, 31, 27, 0.06);
+  }
+  .notif-time {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .notif-title {
+    margin: 0 0 8px;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 800;
+  }
+  .notif-body {
+    margin: 0;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+  }
+  .notif-meta {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  footer {
+    margin-top: clamp(28px, 5vw, 56px);
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 760px) {
+    .weather-grid { grid-template-columns: 1fr; }
+    .weather-main { border-right: 0; border-bottom: 1px solid var(--line); }
+    .weather-facts { grid-template-columns: 1fr 1fr; }
+    .weather-facts div:last-child { grid-column: 1 / -1; }
+    .input-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .weather-facts { grid-template-columns: 1fr; }
+    .weather-facts div:last-child { grid-column: auto; }
+    table.data thead th, table.data tbody th { white-space: normal; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    .panel, .candidate, .notification { border: 1px solid #999; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">nalssi · 날씨 기반 옷차림 추천</p>
+    <h1>부산·활동 5·꾸꾸, 이렇게 입으면 좋아요</h1>
+    <p class="lead">sample/input-2.txt의 지역·활동·꾸밈을 확인하고, 2026-12-23 15:00 KST 부산 스냅샷으로 후보 3벌과 추천 이유를 계산했어요. 이 화면은 결과 확인용이에요.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="input-title">
+    <div class="sec-head">
+      <span class="sec-num">입력</span>
+      <h2 id="input-title">무엇을 넣었는지 확인했어요</h2>
+      <p class="sec-note">세 줄의 지역·활동·꾸밈을 읽고, 각 값이 허용 범위에 있는지 확인했어요.</p>
+    </div>
+    <div class="input-grid">
+      <pre class="code">지역: 부산
+활동: 5
+꾸밈: 꾸꾸</pre>
+      <table class="data">
+        <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">입력 값 확인 표</caption>
+        <thead>
+          <tr><th scope="col">항목</th><th scope="col">입력값</th><th scope="col">내부 값</th><th scope="col">확인</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">지역</th><td>부산</td><td>—</td><td>고정 도시 10개에 포함</td></tr>
+          <tr><th scope="row">활동</th><td>5</td><td>5</td><td>정수 1~5</td></tr>
+          <tr><th scope="row">꾸밈</th><td>꾸꾸</td><td><code>dressed</code></td><td>허용 값</td></tr>
+          <tr><th scope="row">패션 스타일</th><td>입력에 없음</td><td><code>masculine</code> (기본값)</td><td>별도 입력 필요, 기본값 적용</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">패션 스타일은 입력 파일에 없어서 <strong>남성 스타일</strong>을 기본값으로 적용했어요. 다른 스타일을 원하면 그 값을 기준으로 다시 계산해야 해요.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="weather-title">
+    <div class="sec-head">
+      <span class="sec-num">날씨</span>
+      <h2 id="weather-title">내장 스냅샷으로 확인한 날씨</h2>
+      <p class="sec-note">기준 시각 2026-12-23 15:00 KST · 부산</p>
+    </div>
+    <div class="weather-grid">
+      <div class="weather-main">
+        <p class="temp">8.5<small>°C</small></p>
+        <p class="apparent">체감 7.6°C</p>
+        <dl class="weather-facts">
+          <div><dt>바람</dt><dd>1.9 m/s</dd></div>
+          <div><dt>현재 강수</dt><dd>0.0mm</dd></div>
+          <div><dt>하늘</dt><dd>흐림</dd></div>
+        </dl>
+      </div>
+      <div class="weather-side">
+        <h3>비/눈 시점과 양</h3>
+        <ul class="rain-list">
+          <li class="rain-empty">지금부터 12시간 안에 비나 눈 예보가 없어요.</li>
+        </ul>
+        <div class="flags">
+          <span class="flag info">무난한 날씨예요</span>
+          <span class="flag info">내장 스냅샷</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="candidates-title">
+    <div class="sec-head">
+      <span class="sec-num">추천</span>
+      <h2 id="candidates-title">오늘 입을 옷차림 후보 3벌</h2>
+      <p class="sec-note">부산 · 15:00 기준 · 남성 스타일 · 꾸꾸 · 활동 5점</p>
+    </div>
+    <div class="candidate-list">
+      <article class="candidate">
+        <div class="candidate-top">
+          <span class="candidate-index">1</span>
+          <h3>남성 스타일 기본</h3>
+        </div>
+        <p class="candidate-label">남성 스타일 · 꾸꾸 · 활동 5점</p>
+        <ul class="item-list">
+          <li>니트</li>
+          <li>치노 팬츠</li>
+          <li>블루종</li>
+          <li>스니커즈</li>
+        </ul>
+        <p class="candidate-summary">남성 스타일의 직선적 실루엣에 활동 5용 치노 팬츠·스니커즈, 12°C 이하 구간의 블루종을 맞춘 기본 구성이에요.</p>
+        <details>
+          <summary>추천 이유 보기</summary>
+          <ul class="reason-list">
+            <li>남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요.</li>
+            <li>꾸꾸에 맞춰 색과 조합을 조금 더 힘줬어요.</li>
+            <li>활동 5(계속 움직임)에 맞춰 활동용 하의인 치노 팬츠와 스니커즈를 골랐어요.</li>
+            <li>기온이 5도 초과 12도 이하라 일반 겉옷인 블루종을 넣었어요.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="candidate">
+        <div class="candidate-top">
+          <span class="candidate-index">2</span>
+          <h3>남성 스타일 + 다른 상의</h3>
+        </div>
+        <p class="candidate-label">남성 스타일 · 꾸꾸 · 활동 5점</p>
+        <ul class="item-list">
+          <li>셔츠</li>
+          <li>치노 팬츠</li>
+          <li>블루종</li>
+          <li>스니커즈</li>
+        </ul>
+        <p class="candidate-summary">같은 남성 스타일에서 상의만 셔츠로 바꾼 구성이에요. 활동 5용 하의·신발과 12°C 이하 구간의 블루종은 그대로 유지했어요.</p>
+        <details>
+          <summary>추천 이유 보기</summary>
+          <ul class="reason-list">
+            <li>남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요.</li>
+            <li>꾸꾸에 맞춰 상의는 셔츠 스타일로 조금 더 힘줬어요.</li>
+            <li>활동 5(계속 움직임)에 맞춰 활동용 하의인 치노 팬츠와 스니커즈를 골랐어요.</li>
+            <li>기온이 5도 초과 12도 이하라 일반 겉옷인 블루종을 넣었어요.</li>
+            <li>같은 스타일에서 상의만 바꾼 구성이에요.</li>
+          </ul>
+        </details>
+      </article>
+
+      <article class="candidate">
+        <div class="candidate-top">
+          <span class="candidate-index">3</span>
+          <h3>남성 스타일 + 다른 하의</h3>
+        </div>
+        <p class="candidate-label">남성 스타일 · 꾸꾸 · 활동 5점</p>
+        <ul class="item-list">
+          <li>니트</li>
+          <li>와이드 데님</li>
+          <li>블루종</li>
+          <li>스니커즈</li>
+        </ul>
+        <p class="candidate-summary">같은 남성 스타일에서 하의만 와이드 데님으로 바꾼 구성이에요. 활동 5용 상의·신발과 12°C 이하 구간의 블루종은 그대로 유지했어요.</p>
+        <details>
+          <summary>추천 이유 보기</summary>
+          <ul class="reason-list">
+            <li>남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요.</li>
+            <li>꾸꾸에 맞춰 하의는 와이드 데님 스타일로 조금 더 힘줬어요.</li>
+            <li>활동 5(계속 움직임)에 맞춰 활동용 하의인 치노 팬츠와 스니커즈를 골랐어요.</li>
+            <li>기온이 5도 초과 12도 이하라 일반 겉옷인 블루종을 넣었어요.</li>
+            <li>같은 스타일에서 하의만 바꾼 구성이에요.</li>
+          </ul>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="rules-title">
+    <div class="sec-head">
+      <span class="sec-num">검증</span>
+      <h2 id="rules-title">추천 기준이 어떻게 적용됐는지</h2>
+      <p class="sec-note">후보 3벌에 공통으로 적용된 날씨와 활동·꾸밈·패션 스타일 규칙을 확인했어요.</p>
+    </div>
+    <table class="data rules">
+      <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">추천 기준 적용 표</caption>
+      <thead>
+        <tr><th scope="col">기준</th><th scope="col">판정</th><th scope="col">근거</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1 비/눈이면 우산이나 방수 겉옷</td>
+          <td>해당 없음</td>
+          <td>현재 강수 0.0mm이고 향후 12시간 비/눈 예보가 없어요. 우산과 방수 겉옷은 넣지 않았어요.</td>
+        </tr>
+        <tr>
+          <td>2 바람 8.0m/s 이상이면 겉옷</td>
+          <td>해당 없음</td>
+          <td>바람이 1.9m/s로 8.0m/s 미만이에요. 바람 때문에 겉옷을 추가하지 않았어요.</td>
+        </tr>
+        <tr>
+          <td>3 5°C 이하 따뜻한 겉옷·1°C 이하 목도리·모자</td>
+          <td>해당 없음</td>
+          <td>기온이 8.5°C로 5°C와 1°C를 넘어서 따뜻한 겉옷·목도리·모자는 넣지 않았어요. 블루종은 12°C 이하 구간의 일반 겉옷 규칙이에요.</td>
+        </tr>
+        <tr>
+          <td>4 활동·꾸밈에 맞는 옷</td>
+          <td>적용</td>
+          <td>활동 5가 4 이상이라 활동용 하의인 치노 팬츠와 활동용 신발인 스니커즈를 골랐어요. 꾸꾸는 대안 상의·하의의 <code>styled</code> 선택에 반영해 셔츠·와이드 데님을 만들었어요.</td>
+        </tr>
+        <tr>
+          <td>5 선택한 패션 스타일 반영</td>
+          <td>적용</td>
+          <td>남성 스타일의 아이템 유형·핏과 직선적이고 구조적인 실루엣을 반영했어요. 세 후보 모두 니트·셔츠와 치노 팬츠·와이드 데님, 블루종·스니커즈 구성으로 맞췄어요.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="preview-title">
+    <div class="sec-head">
+      <span class="sec-num">알림</span>
+      <h2 id="preview-title">알림 문구 미리보기</h2>
+      <p class="sec-note">실제 05시대 발송은 서버 스케줄이 필요해서 이번 화면에는 없어요.</p>
+    </div>
+    <div class="notification">
+      <p class="notif-time">오전 5:00</p>
+      <p class="notif-title">오늘 아침 옷차림 추천</p>
+      <p class="notif-body">부산 · 15:00 기준 8.5°C, 바람 1.9m/s. 지금 비/눈 예보 없음. 추천: 남성 스타일 기본 (니트·치노 팬츠·블루종·스니커즈). 우산: 없음.</p>
+      <p class="notif-meta">알림 본문에 추천 복장과 우산 유무를 담았어요. 첫 후보를 기준으로 보여 줘요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="note">예보 값은 이 화면에 함께 넣은 내장 스냅샷이에요. 2026-12-23 15:00 KST 기준이며 실시간 관측이 아니어서 이후 실제 날씨와 차이가 있을 수 있어요. 입력 파일은 sample/input-2.txt이고, 개인 정보는 받지 않고 저장하지 않아요.</p>
+  </footer>
+</main>
+</body>
+</html>

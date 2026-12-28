@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>tab check</title>
+<pre id="out">running...</pre>
+<iframe id="f" style="width:1200px;height:900px;border:0"></iframe>
+<script>
+const out = document.getElementById('out');
+function log(s) { out.textContent += s + '\n'; }
+function visiblePanels(doc) {
+  const res = [];
+  for (let i = 1; i <= 5; i++) {
+    const p = doc.getElementById('panel-' + i);
+    if (!p.hasAttribute('hidden') && getComputedStyle(p).display !== 'none') res.push('panel-' + i);
+  }
+  return res;
+}
+function selectedTabs(doc) {
+  return [...doc.querySelectorAll('.tab[aria-selected="true"]')].map(t => t.id);
+}
+function run() {
+  const doc = document.getElementById('f').contentDocument;
+  if (!doc) { log('no document'); return; }
+  log('initial visible=' + visiblePanels(doc));
+  log('initial selected=' + selectedTabs(doc));
+  for (let i = 1; i <= 5; i++) {
+    doc.getElementById('tab-' + i).click();
+    log('click ' + i + ' visible=' + visiblePanels(doc) + ' selected=' + selectedTabs(doc));
+  }
+  doc.getElementById('tab-1').focus();
+  doc.getElementById('tab-1').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+  log('ArrowRight visible=' + visiblePanels(doc) + ' selected=' + selectedTabs(doc));
+  doc.getElementById('tab-2').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+  log('ArrowLeft visible=' + visiblePanels(doc) + ' selected=' + selectedTabs(doc));
+  log('body font=' + getComputedStyle(doc.body).fontFamily);
+  log('body lineHeight=' + getComputedStyle(doc.body).lineHeight);
+  log('body wordBreak=' + getComputedStyle(doc.body).wordBreak);
+  log('body lineBreak=' + getComputedStyle(doc.body).lineBreak);
+  log('metricRows=' + doc.querySelectorAll('#panel-2 .metrics-table tbody tr').length);
+  log('roadmapRows=' + doc.querySelectorAll('#panel-3 .roadmap-table tbody tr').length);
+  log('blockedCards=' + doc.querySelectorAll('#panel-4 .blocked-card').length);
+  log('blockedItems=' + doc.querySelectorAll('#panel-4 .blocked-card ol li').length);
+  log('linkItems=' + doc.querySelectorAll('#panel-5 .links li').length);
+}
+const f = document.getElementById('f');
+f.addEventListener('load', run);
+f.src = './index.html';
+</script>

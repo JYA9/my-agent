@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>아침 6시 전에 날씨 확인하고 옷 고르기 — 현황판</title>
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --accent-soft: #eedfd3;
+    --pine: #3c5a4c;
+    --pine-soft: #dfe7e1;
+    --amber-soft: #f2e6cf;
+    --gray-soft: #e8e4dc;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 56px) clamp(16px, 3vw, 40px) clamp(36px, 6vw, 72px);
+  }
+
+  .masthead {
+    padding: clamp(18px, 3vw, 34px) 0 clamp(22px, 3.4vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.7rem, 3.8vw, 2.9rem);
+    font-weight: 800;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 58ch;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: clamp(20px, 3vw, 36px);
+    align-items: start;
+    margin-top: clamp(22px, 3.5vw, 40px);
+  }
+  .tab-nav { position: sticky; top: 20px; }
+  .tab-list { display: grid; gap: 8px; }
+  .tab {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .tab:hover { background: #f5f0e6; border-color: #c9bfad; }
+  .tab[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tab-panel { min-width: 0; }
+  .tab-panel[hidden] { display: none; }
+
+  section { margin-top: 0; }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 14px;
+    margin: 0 0 14px;
+  }
+  .sec-num {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1em;
+    height: 2.1em;
+    padding: 0 0.55em;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: clamp(0.78rem, 1vw, 0.9rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.22rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .sec-note {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.88rem, 1vw, 0.96rem);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+  }
+
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  .task-cell {
+    padding: clamp(16px, 2.2vw, 24px);
+    border-bottom: 1px solid var(--line);
+  }
+  .task-cell:last-child { border-bottom: 0; }
+  .task-cell dt {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: clamp(0.8rem, 1vw, 0.9rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .task-cell dd {
+    margin: 0;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    font-weight: 700;
+  }
+  .task-cell dd.accent { color: var(--accent); }
+
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.88rem, 1vw, 0.98rem);
+  }
+  thead th {
+    background: #ece7db;
+    text-align: left;
+    vertical-align: bottom;
+    font-size: clamp(0.8rem, 1vw, 0.9rem);
+    font-weight: 700;
+  }
+  th, td {
+    padding: clamp(9px, 1.3vw, 14px) clamp(10px, 1.6vw, 18px);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead tr:last-child th { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  tbody th {
+    width: 22%;
+    font-weight: 700;
+    background: #f3efe4;
+  }
+  tbody tr:nth-child(even) td { background: #f8f5ee; }
+  tbody tr:nth-child(even) th { background: #efe9dc; }
+
+  .metrics-table { min-width: 900px; }
+  .metrics-table th:first-child, .metrics-table td:first-child { width: 21%; }
+  .metrics-table th:nth-child(2), .metrics-table td:nth-child(2),
+  .metrics-table th:nth-child(5), .metrics-table td:nth-child(5) {
+    width: 12%;
+    text-align: right;
+  }
+  .metrics-table th:nth-child(3), .metrics-table td:nth-child(3) { width: 24%; }
+  .metrics-table th:nth-child(4), .metrics-table td:nth-child(4) { width: 31%; }
+
+  .roadmap-table { min-width: 640px; }
+  .roadmap-table th:first-child, .roadmap-table td:first-child { width: 34%; }
+  .roadmap-table th:nth-child(2), .roadmap-table td:nth-child(2) { width: 38%; }
+  .roadmap-table th:nth-child(3), .roadmap-table td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    font-weight: 700;
+    line-height: 1.45;
+    white-space: nowrap;
+  }
+  .badge-done { background: var(--pine-soft); color: var(--pine); }
+  .badge-todo { background: var(--amber-soft); color: #6b4d1f; }
+  .badge-still { background: var(--gray-soft); color: #4b463d; }
+
+  .cell-now, .cell-score {
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .cell-now { background: #fffaf0; }
+
+  .blocked-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .blocked-card {
+    padding: clamp(16px, 2.2vw, 24px);
+    border-right: 1px solid var(--line);
+  }
+  .blocked-card:last-child { border-right: 0; }
+  .blocked-card h3 {
+    margin: 0 0 10px;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    font-weight: 800;
+  }
+  .blocked-card ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .blocked-card li {
+    position: relative;
+    margin: 0 0 12px;
+    padding-left: 24px;
+    color: #3a362e;
+    font-size: clamp(0.94rem, 1.1vw, 1rem);
+  }
+  .blocked-card li:last-child { margin-bottom: 0; }
+  .blocked-card li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+  }
+  .blocked-card li strong { color: var(--ink); }
+  .still {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.94rem, 1.1vw, 1rem);
+  }
+  .still strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: clamp(1rem, 1.4vw, 1.15rem); }
+
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .links li {
+    border-bottom: 1px solid var(--line);
+  }
+  .links li:last-child { border-bottom: 0; }
+  .links a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: clamp(12px, 1.8vw, 18px) clamp(14px, 2.2vw, 22px);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .links a:hover, .links a:focus-visible {
+    background: #f2ede2;
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+  .links .name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .links .desc {
+    flex: 1 1 100%;
+    color: var(--muted);
+    font-size: clamp(0.9rem, 1.05vw, 1rem);
+  }
+
+  .note {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: clamp(0.9rem, 1.05vw, 1rem);
+  }
+  .note strong { color: var(--ink); }
+
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .tab-nav { position: static; }
+    .tab-list {
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .tab { white-space: nowrap; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 14px 40px; }
+    .task-cell, .blocked-card { border-right: 0; }
+    .blocked-grid { grid-template-columns: 1fr; }
+    .blocked-card { border-right: 0; border-bottom: 1px solid var(--line); }
+    .blocked-card:last-child { border-bottom: 0; }
+    .links a { padding: 12px 14px; }
+    table { font-size: 0.9rem; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    .masthead, .panel { border: 1px solid #999; }
+    a { color: inherit; text-decoration: none; }
+    .table-scroll { overflow: visible; }
+    table { min-width: 0; }
+    .tab-nav { display: none; }
+    .tab-panel { display: block !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">현황판 · 아침 6시 자동화</p>
+    <h1>아침 6시 전에 날씨 확인하고 옷 고르기</h1>
+    <p class="lead">과제와 성공 기준, 남은 확인과 결과물 링크를 한 화면에 모았어요. 현재 값은 아직 확인되지 않아서 비어 있지 않고 ‘아직’으로 적었어요.</p>
+  </header>
+
+  <div class="layout">
+    <nav class="tab-nav" aria-label="현황판 항목">
+      <div class="tab-list" role="tablist" aria-label="항목">
+        <button class="tab" type="button" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">1. 과제 한 줄</button>
+        <button class="tab" type="button" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2">2. 지금과 목표</button>
+        <button class="tab" type="button" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3">3. 로드맵</button>
+        <button class="tab" type="button" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-4">4. 막힌 것과 도움이 필요한 것</button>
+        <button class="tab" type="button" role="tab" id="tab-5" aria-selected="false" aria-controls="panel-5">5. 결과물 링크</button>
+      </div>
+    </nav>
+
+    <div class="tab-content">
+      <section class="tab-panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2>1. 과제 한 줄</h2>
+          <p class="sec-note">누가 무엇을 하는 일인지 한 줄로 적었어요.</p>
+        </div>
+        <div class="panel">
+          <dl class="task-grid">
+            <div class="task-cell">
+              <dt>과제 이름</dt>
+              <dd class="accent">아침 6시 전에 날씨 확인하고 옷 고르기</dd>
+            </div>
+            <div class="task-cell">
+              <dt>담당자</dt>
+              <dd>안재연, 개발 담당 에이전트</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2>2. 지금과 목표</h2>
+          <p class="sec-note">성공 기준 14가지예요. 지금 값은 아직 확인되지 않았고, 점수도 아직 매기지 않았어요.</p>
+          <p class="note">아직 서비스 사용 기록이 없어 14개 지표의 현재 값은 확인되지 않았어요. 서비스 사용 및 테스트 이후 측정 결과를 목표값과 비교해 성공 기준 충족 여부를 확인해요.</p>
+        </div>
+        <div class="panel table-scroll">
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th scope="col">지표</th>
+                <th scope="col">지금 값</th>
+                <th scope="col">목표 값</th>
+                <th scope="col">재는 방법</th>
+                <th scope="col">점수</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">비/눈이면 우산이나 방수 겉옷 언급</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>비나 눈이 오거나 예정이면 항상 언급</td>
+                <td>강수 조건에서 추천 결과에 우산 또는 방수 겉옷이 포함되는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">바람이 강하면 겉옷 포함</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>풍속 8.0m/s 이상이면 바람 강함·겉옷 노출</td>
+                <td>풍속 8.0m/s 이상일 때 추천 결과에 바람이 강하다는 안내와 겉옷이 포함되는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">기온 5도 이하면 따뜻한 겉옷 포함</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>5도 이하면 따뜻한 겉옷, 1도 이하면 목도리·모자까지</td>
+                <td>기온 5도 이하일 때 따뜻한 겉옷이, 1도 이하일 때 목도리·모자까지 추천되는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">활동량·꾸밈 정도에 맞는 옷 포함</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>활동량과 꾸밈 정도에 적합한 아이템이 포함되는지 확인</td>
+                <td>선택한 활동량과 꾸밈 정도에 맞는 아이템이 후보 목록에 있는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">날씨 값이 응답과 맞음</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>문구에 인용한 값이 API 응답과 일치</td>
+                <td>문구에 인용된 기온·풍속·강수 값이 API 응답과 같은지 대조</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">고르기 선택 기록이 3건 남고 보여짐</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>사용자가 '이 옷차림으로 고르기'를 누른 기록이 최근 3건까지 남고 보이며, 새로 고르면 가장 오래된 기록이 밀려요</td>
+                <td>네 번 고른 뒤 목록이 최근 3건으로 유지되고 가장 오래된 기록이 밀려나는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">알림이 05시대에 옴</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>크론 실행과 알림 수신이 05시대 안에 있음</td>
+                <td>실행 로그와 알림 수신 시각이 05시 00~59분 안에 있는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">알림에 추천과 우산 유무가 있음</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>알림에 추천 복장과 우산 유무가 들어 있음</td>
+                <td>알림 본문에 추천 복장과 우산 유무가 모두 들어 있는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">맞춤이 시작 때 반영됨</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>시작 때 정한 지역·활동량·꾸밈 정도·패션 스타일에 맞는 복장이 나옴</td>
+                <td>시작 때 정한 네 값이 첫 결과에 반영됐는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">고정 목록 안의 도시만 씀</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>10개 도시만 선택하고, 목록 밖 도시는 선택하지 못함</td>
+                <td>목록 안 도시는 선택되고 목록 밖 도시는 선택되지 않는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">다른 고정 도시로 바꿀 수 있음</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>바꾸면 다음 결과에 반영됨</td>
+                <td>도시를 바꾼 뒤 다음 결과에서 새 도시 기준이 반영되는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">요청 규칙을 지킴</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>고유 User-Agent와 정해진 간격을 지킴</td>
+                <td>모든 요청에 User-Agent가 있고 정해진 간격보다 자주 호출되지 않는지 확인</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">추천 후보 모두 스타일 반영</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>모든 후보가 선택한 패션 스타일의 아이템·실루엣과 부합해요</td>
+                <td>후보별 아이템 목록을 스타일 기준과 대조해요</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+              <tr>
+                <th scope="row">1차 맞은 수 <span style="font-weight:400;color:var(--muted)">(점수)</span></th>
+                <td class="cell-now">5건</td>
+                <td>테스트 10건 중 1차 검토에서 맞은 수</td>
+                <td>eval/score.html에서 C01~C10 중 맞음으로 판정된 1차 검토 건수 확인</td>
+                <td class="cell-score"><span class="badge badge-done">5</span></td>
+              </tr>
+              <tr>
+                <th scope="row">2차 맞은 수 <span style="font-weight:400;color:var(--muted)">(점수)</span></th>
+                <td class="cell-now">9건</td>
+                <td>테스트 10건 중 2차 검토에서 맞은 수</td>
+                <td>eval/score.html에서 C01~C10 중 맞음으로 판정된 2차 검토 건수 확인</td>
+                <td class="cell-score"><span class="badge badge-done">9</span></td>
+              </tr>
+              <tr>
+                <th scope="row">스타일 변경 후 다음 추천 반영</th>
+                <td class="cell-now"><span class="badge badge-still">아직</span></td>
+                <td>설정에서 스타일을 바꾸면 다음 결과에 변경된 스타일이 반영돼요</td>
+                <td>스타일을 바꾼 뒤 새 추천을 확인해요</td>
+                <td class="cell-score"><span class="badge badge-still">아직</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2>3. 로드맵</h2>
+          <p class="sec-note">Day 2부터 Day 6까지 다섯 단계예요. 확인할 것은 아직 정해지지 않았어요.</p>
+        </div>
+        <div class="panel table-scroll">
+          <table class="roadmap-table">
+            <thead>
+              <tr>
+                <th scope="col">목표</th>
+                <th scope="col">확인할 것</th>
+                <th scope="col">상태</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Day 2 · 주제와 에이전트 팀</th>
+                <td><span class="badge badge-done">완료</span></td>
+                <td><span class="badge badge-done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 3 · 검수 단위로 나눠 맡기기</th>
+                <td><span class="badge badge-done">완료</span></td>
+                <td><span class="badge badge-done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 4 · 채점하고 고치기</th>
+                <td><span class="badge badge-done">완료</span></td>
+                <td><span class="badge badge-done">완료</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 5 · GitHub에 올리고 발표 준비</th>
+                <td><span class="badge badge-still">아직</span></td>
+                <td><span class="badge badge-todo">예정</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Day 6 · 발표</th>
+                <td><span class="badge badge-still">아직</span></td>
+                <td><span class="badge badge-todo">예정</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <h2>4. 막힌 것과 도움이 필요한 것</h2>
+          <p class="sec-note">파일에 남아 있는 확인 사항만 적었어요.</p>
+        </div>
+        <div class="panel blocked-grid">
+          <div class="blocked-card">
+            <h3>막힌 것</h3>
+            <ol>
+              <li><strong>UX Writing의 일관성 및 정확성 확보</strong> → 별도 ux-writing.md 파일을 작성해 보완</li>
+              <li><strong>날씨 API 호출 시 필수 연락처 명시 문제</strong> → GitHub 학습 이후 연락처 설정 및 코드 수정 예정</li>
+              <li><strong>SKILL.md와 ux-writing.md의 분량 증가</strong> → 토큰 사용량 및 에이전트 실행 효율을 고려한 문서 구조 최적화 방안 고민 중</li>
+            </ol>
+          </div>
+          <div class="blocked-card">
+            <h3>도움이 필요한 것</h3>
+            <p class="still"><strong>아직</strong>파일에 구체 내용이 없어 채우지 않았어요.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="panel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <h2>5. 결과물 링크</h2>
+          <p class="sec-note">이 폴더에 있는 파일을 열어서 확인해요. 로컬 서버가 꺼져 있으면 링크를 눌러도 열리지 않을 수 있어요.</p>
+        </div>
+        <div class="panel">
+          <ul class="links">
+            <li>
+              <a href="topic_final.html">
+                <span class="name">topic_final.html</span>
+                <span class="desc">과제 설명과 성공 기준 14개가 담긴 원문이에요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="agents-plan.md">
+                <span class="name">agents-plan.md</span>
+                <span class="desc">에이전트 역할표로, 누가 무엇을 맡는지 적혀 있어요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="draft_final.md">
+                <span class="name">draft_final.md</span>
+                <span class="desc">최종 초안으로, 결정 사항과 남은 확인이 들어 있어요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="agents-memo.txt">
+                <span class="name">agents-memo.txt</span>
+                <span class="desc">사용자 메모로, 재연 님의 이번 주 일상과 현재 소요 시간이 담겨 있어요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="public/index.html">
+                <span class="name">public/index.html</span>
+                <span class="desc">현재 동작하는 화면이에요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="nalssi/SKILL.md">
+                <span class="name">nalssi/SKILL.md</span>
+                <span class="desc">날씨별 복장 추천 스킬 정의예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="nalssi/references/ux-writing.md">
+                <span class="name">nalssi/references/ux-writing.md</span>
+                <span class="desc">UX Writing 일관성·정확성 보완 문서예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="app/index.html">
+                <span class="name">app/index.html</span>
+                <span class="desc">현황판 소스예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="work/review.md">
+                <span class="name">work/review.md</span>
+                <span class="desc">검수 기록이 담긴 파일이에요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="work/recommendations.json">
+                <span class="name">work/recommendations.json</span>
+                <span class="desc">추천 결과 데이터예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="work/tasks.md">
+                <span class="name">work/tasks.md</span>
+                <span class="desc">작업표예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="work/normalize_weather.py">
+                <span class="name">work/normalize_weather.py</span>
+                <span class="desc">날씨 정규화 스크립트예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="work/normalized-weather.json">
+                <span class="name">work/normalized-weather.json</span>
+                <span class="desc">정규화된 날씨 데이터예요.</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const panels = Array.from(document.querySelectorAll('.tab-panel'));
+
+  function activateTab(targetId) {
+    tabs.forEach((tab) => {
+      const selected = tab.getAttribute('aria-controls') === targetId;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.id !== targetId;
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => activateTab(tab.getAttribute('aria-controls')));
+  });
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const nextIndex = (index + direction + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      activateTab(tabs[nextIndex].getAttribute('aria-controls'));
+    });
+  });
+
+  activateTab('panel-1');
+</script>
+</body>
+</html>

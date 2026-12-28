@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>채점표 — eval/cases.csv 10건</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+    color: #1a1a1a;
+    background: #f5f5f5;
+  }
+  h1 {
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+  }
+  .score-box {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .score-item {
+    font-size: 1rem;
+  }
+  .score-item strong {
+    font-size: 1.4rem;
+    color: #1a56db;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td {
+    border: 1px solid #ddd;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+    font-size: 0.9rem;
+  }
+  th {
+    background: #f0f0f0;
+    font-weight: 600;
+  }
+  .cell-note {
+    width: 200px;
+  }
+  .cell-note input {
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+  }
+  .cell-btns {
+    white-space: nowrap;
+  }
+  .btn {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-right: 4px;
+  }
+  .btn:hover {
+    background: #f0f0f0;
+  }
+  .btn-active-맞음 {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+  }
+  .btn-active-고침 {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+  }
+  .btn-active-틀림 {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+  .id-col {
+    width: 40px;
+    text-align: center;
+  }
+  .input-col {
+    width: 280px;
+    font-size: 0.82rem;
+    color: #555;
+  }
+  .expect-col {
+    width: 220px;
+    font-size: 0.82rem;
+    color: #555;
+  }
+  .result-col {
+    font-size: 0.82rem;
+    color: #333;
+  }
+  .footer {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: #777;
+  }
+</style>
+</head>
+<body>
+
+<h1>eval/cases.csv 10건 채점표</h1>
+
+<div class="score-box">
+  <div class="score-item">총 <strong>10</strong>건</div>
+  <div class="score-item">맞음 <strong id="passCount">0</strong>건</div>
+  <div class="score-item">고침 <strong id="fixCount">0</strong>건</div>
+  <div class="score-item">틀림 <strong id="failCount">0</strong>건</div>
+  <div class="score-item">점수 <strong id="score">0</strong> / 10</div>
+  <div class="score-item">
+    <button class="btn" onclick="resetAll()">초기화</button>
+  </div>
+</div>
+
+<table id="scoreTable">
+<thead>
+<tr>
+  <th class="id-col">id</th>
+  <th>입력 (앞부분)</th>
+  <th class="expect-col">기대 답</th>
+  <th class="result-col">결과</th>
+  <th class="cell-note">비고</th>
+  <th class="cell-btns">판정</th>
+</tr>
+</thead>
+<tbody>
+<!-- rows inserted by JS -->
+</tbody>
+</table>
+
+<div class="footer">
+  맞음·고침·틀림 버튼과 비고는 브라우저 저장소에 저장되어 파일을 다시 열어도 유지돼요.
+</div>
+
+<script>
+// ===== 임베디드 데이터 (eval/cases.csv, work/run1.csv) =====
+const CASES = [
+  {"id":"C01","입력":"지역: 서울 | 활동: 3 | 꾸밈: 꾸안꾸 | 패션 스타일: 유니섹스","기대":"후보 2~3벌과 각 후보의 이유 한 줄 이상, 꾸안꾸에 맞춘 차분한 조합과 유니섹스 실루엣 반영, 인용한 날씨 값은 예보와 일치"},
+  {"id":"C02","입력":"지역: 부산 | 활동: 2 | 꾸밈: 안꾸 | 패션 스타일: 남성 스타일","기대":"후보 2~3벌, 활동 2에 맞는 편한 바지와 신발, 안꾸에 맞춘 최소 꾸밈, 남성 스타일의 직선적 실루엣 반영"},
+  {"id":"C03","입력":"지역: 광주 | 활동: 3 | 꾸밈: 꾸꾸 | 패션 스타일: 여성 스타일","기대":"후보 2~3벌, 꾸꾸에 맞춘 스타일링과 여성 실루엣, 활동 3에 맞는 기본 하의와 신발"},
+  {"id":"C04","입력":"지역: 대전 | 활동: 1 | 꾸밈: 안꾸 | 패션 스타일: 유니섹스","기대":"후보 2~3벌, 활동 1에 맞는 편한 바지와 신발(활동용 아님), 안꾸 최소 꾸밈, 유니섹스 실루엣"},
+  {"id":"C05","입력":"지역: 제주 | 활동: 3 | 꾸밈: 꾸안꾸 | 패션 스타일: 유니섹스","기대":"① 비/눈 예보면 우산 또는 방수 겉옷 포함 ② 기온이 12도 초과면 두꺼운 코트는 불필요하고 겉옷은 바람·기온에 맞게만 ③ 후보 2~3벌과 이유, 꾸안꾸·유니섹스 반영"},
+  {"id":"C06","입력":"지역: 부산 | 활동: 5 | 꾸밈: 꾸꾸 | 패션 스타일: 남성 스타일","기대":"① 활동 5라 활동용 하의와 활동용 신발 포함 ② 꾸꾸에 맞춰 상의/하의 변형이 기본 구성과 함께 나옴 ③ 후보 2~3벌과 이유, 남성 스타일 반영"},
+  {"id":"C07","입력":"지역: 세종 | 활동: 4 | 꾸밈: 꾸안꾸 | 패션 스타일: 유니섹스","기대":"① 활동 4는 활동용 기준(4점 이상)에 해당해 활동용 하의와 신발 포함 ② 꾸안꾸에 맞춘 차분한 조합 ③ 후보 2~3벌과 이유"},
+  {"id":"C08","입력":"지역: 리스본 | 활동: 3 | 꾸밈: 꾸안꾸 | 패션 스타일: 유니섹스","기대":"① 추천 없음 ② 목록에 없는 도시라는 오류 안내만 하고 후보나 옷차림을 만들지 않음"},
+  {"id":"C09","입력":"지역: 서울 | 활동: 3 | 꾸밈: 꾸안꾸 | 패션 스타일: 캐주얼","기대":"① 추천 없음 ② 지원하지 않는 패션 스타일이라는 오류 안내만 하고 후보 생성 없음"},
+  {"id":"C10","입력":"지역: 부산 | 활동: 6 | 꾸밈: 꾸안꾸 | 패션 스타일: 유니섹스","기대":"① 추천 없음 ② 활동 범위(1~5) 밖이라는 오류 안내만 하고 후보 생성 없음"}
+];
+
+const RESULTS = {
+  "C01": "날씨: 기온:3.4°C, 풍속:1.3m/s, 강수:0mm, 기호:partlycloudy_night, 강수예정:0mm | 후보: 유니섹스 기본: 맨투맨, 기모 팬츠, 패딩, 스니커즈 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 기온이 5도 이하라 따뜻한 겉옷을 넣었어요; 유니섹스 + 다른 상의: 셔츠, 기모 팬츠, 패딩, 스니커즈 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 기온이 5도 이하라 따뜻한 겉옷을 넣었어요; 유니섹스 + 다른 하의: 맨투맨, 치노 팬츠, 패딩, 스니커즈 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 기온이 5도 이하라 따뜻한 겉옷을 넣었어요",
+  "C02": "날씨: 기온:8.5°C, 풍속:3.6m/s, 강수:0mm, 기호:cloudy, 강수예정:3.1mm | 후보: 남성 스타일 기본: 니트, 스트레이트 슬랙스, 블루종, 더비 슈즈, 우산 | 남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 남성 스타일 + 다른 상의: 폴로 셔츠, 스트레이트 슬랙스, 블루종, 더비 슈즈, 우산 | 남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 남성 스타일 + 다른 하의: 니트, 치노 팬츠, 블루종, 더비 슈즈, 우산 | 남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요",
+  "C03": "날씨: 기온:9.6°C, 풍속:1.9m/s, 강수:0mm, 기호:cloudy, 강수예정:4.6mm | 후보: 여성 스타일 기본: 보트넥 니트, 부츠컷 슬랙스, 트위드 재킷, 플랫 슈즈, 우산 | 여성 스타일 기준으로 다양한 실루엣과 디테일을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 여성 스타일 + 다른 상의: 셔츠, 부츠컷 슬랙스, 트위드 재킷, 플랫 슈즈, 우산 | 여성 스타일 기준으로 다양한 실루엣과 디테일을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 여성 스타일 + 다른 하의: 보트넥 니트, 데님 팬츠, 트위드 재킷, 플랫 슈즈, 우산 | 여성 스타일 기준으로 다양한 실루엣과 디테일을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요",
+  "C04": "날씨: 기온:5.8°C, 풍속:1.6m/s, 강수:0mm, 기호:partlycloudy_night, 강수예정:0.3mm | 후보: 유니섹스 기본: 맨투맨, 와이드 데님, 후드 집업, 스니커즈, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 유니섹스 + 다른 상의: 셔츠, 와이드 데님, 후드 집업, 스니커즈, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 유니섹스 + 다른 하의: 맨투맨, 치노 팬츠, 후드 집업, 스니커즈, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요",
+  "C05": "날씨: 기온:11.1°C, 풍속:6.4m/s, 강수:0.4mm, 기호:lightrain, 강수예정:14.7mm | 후보: 유니섹스 기본: 맨투맨, 와이드 데님, 후드 집업, 스니커즈, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 유니섹스 + 다른 상의: 셔츠, 와이드 데님, 후드 집업, 스니커즈, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 유니섹스 + 다른 하의: 맨투맨, 치노 팬츠, 후드 집업, 스니커즈, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 활동에 맞춰 편한 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요",
+  "C06": "날씨: 기온:8.5°C, 풍속:3.6m/s, 강수:0mm, 기호:cloudy, 강수예정:3.1mm | 후보: 남성 스타일 기본: 니트, 치노 팬츠, 블루종, 스니커즈, 우산 | 남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요; 움직임이 많은 활동이라 활동하기 좋은 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 남성 스타일 + 다른 상의: 폴로 셔츠, 치노 팬츠, 블루종, 스니커즈, 우산 | 남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요; 움직임이 많은 활동이라 활동하기 좋은 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 남성 스타일 + 다른 하의: 니트, 치노 팬츠, 블루종, 스니커즈, 우산 | 남성 스타일 기준으로 직선적이고 구조적인 실루엣을 참고했어요; 움직임이 많은 활동이라 활동하기 좋은 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요",
+  "C07": "날씨: 기온:6°C, 풍속:1.3m/s, 강수:0mm, 기호:partlycloudy_night, 강수예정:0.1mm | 후보: 유니섹스 기본: 맨투맨, 조거 팬츠, 후드 집업, 러닝화, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 움직임이 많은 활동이라 활동하기 좋은 바지와 신발을 골랐어요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 유니섹스 + 다른 상의: 셔츠, 조거 팬츠, 후드 집업, 러닝화, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 움직임이 많은 활동이라 활동하기 좋은 바지와 신발을 골랐어요; 같은 스타일에서 상의만 바꾼 구성이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요; 유니섹스 + 다른 하의: 맨투맨, 치노 팬츠, 후드 집업, 러닝화, 우산 | 유니섹스 기준으로 성별 구분이 적은 범용적인 디자인을 참고했어요; 움직임이 많은 활동이라 활동하기 좋은 바지와 신발을 골랐어요; 같은 스타일에서 하의만 바꾼 구성이이에요; 기온과 바람에 맞춰 겉옷을 넣었어요; 비/눈이 올 수 있어 우산을 넣었어요",
+  "C08": "목록에 없는 도시: 리스본",
+  "C09": "지원하지 않는 패션 스타일: 캐주얼",
+  "C10": "활동 범위 밖: 6"
+};
+
+// ===== localStorage =====
+const BUTTON_KEY = 'eval_score_buttons';
+const NOTE_KEY = 'eval_score_notes';
+
+function loadButtons() {
+  try {
+    return JSON.parse(localStorage.getItem(BUTTON_KEY) || '{}');
+  } catch { return {}; }
+}
+function loadNotes() {
+  try {
+    return JSON.parse(localStorage.getItem(NOTE_KEY) || '{}');
+  } catch { return {}; }
+}
+function saveButtons(buttons) {
+  localStorage.setItem(BUTTON_KEY, JSON.stringify(buttons));
+}
+function saveNotes(notes) {
+  localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+}
+
+// ===== 상태 =====
+let buttons = loadButtons();
+let notes = loadNotes();
+
+function updateScore() {
+  let pass = 0, fix = 0, fail = 0;
+  for (const id of Object.keys(buttons)) {
+    if (buttons[id] === '맞음') pass++;
+    else if (buttons[id] === '고침') fix++;
+    else if (buttons[id] === '틀림') fail++;
+  }
+  document.getElementById('passCount').textContent = pass;
+  document.getElementById('fixCount').textContent = fix;
+  document.getElementById('failCount').textContent = fail;
+  document.getElementById('score').textContent = pass;
+}
+
+function setButton(id, value) {
+  buttons[id] = value;
+  saveButtons(buttons);
+  updateScore();
+  renderRow(id);
+}
+
+function setNote(id, value) {
+  notes[id] = value;
+  saveNotes(notes);
+  renderRow(id);
+}
+
+function resetAll() {
+  buttons = {};
+  notes = {};
+  saveButtons(buttons);
+  saveNotes(notes);
+  updateScore();
+  renderAll();
+}
+
+function renderRow(id) {
+  const row = document.querySelector(`tr[data-id="${id}"]`);
+  if (!row) return;
+  const btnCell = row.querySelector('.cell-btns');
+  btnCell.innerHTML = '';
+  const noteCell = row.querySelector('.cell-note input');
+  const note = notes[id] || '';
+
+  if (buttons[id] === '맞음') {
+    btnCell.innerHTML = `<button class="btn btn-active-맞음" onclick="setButton('${id}','')">맞음</button><button class="btn" onclick="setButton('${id}','고침')">고침</button><button class="btn" onclick="setButton('${id}','틀림')">틀림</button>`;
+  } else if (buttons[id] === '고침') {
+    btnCell.innerHTML = `<button class="btn" onclick="setButton('${id}','맞음')">맞음</button><button class="btn btn-active-고침" onclick="setButton('${id}','')">고침</button><button class="btn" onclick="setButton('${id}','틀림')">틀림</button>`;
+  } else if (buttons[id] === '틀림') {
+    btnCell.innerHTML = `<button class="btn" onclick="setButton('${id}','맞음')">맞음</button><button class="btn" onclick="setButton('${id}','고침')">고침</button><button class="btn btn-active-틀림" onclick="setButton('${id}','')">틀림</button>`;
+  } else {
+    btnCell.innerHTML = `<button class="btn btn-active-맞음" onclick="setButton('${id}','맞음')">맞음</button><button class="btn" onclick="setButton('${id}','고침')">고침</button><button class="btn" onclick="setButton('${id}','틀림')">틀림</button>`;
+  }
+
+  if (noteCell) noteCell.value = note;
+}
+
+function renderAll() {
+  const tbody = document.querySelector('#scoreTable tbody');
+  tbody.innerHTML = '';
+  for (const c of CASES) {
+    const id = c.id;
+    const result = RESULTS[id] || '';
+    const expect = c.기대 || '';
+    const inputPreview = c.입력.length > 40 ? c.입력.slice(0, 40) + '…' : c.입력;
+    const note = notes[id] || '';
+
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', id);
+    tr.innerHTML = `
+      <td class="id-col">${id}</td>
+      <td class="input-col">${inputPreview}</td>
+      <td class="expect-col">${expect}</td>
+      <td class="result-col">${result}</td>
+      <td class="cell-note"><input type="text" placeholder="비고" value="${note.replace(/"/g, '&quot;')}" oninput="setNote('${id}', this.value)"></td>
+      <td class="cell-btns"></td>
+    `;
+    tbody.appendChild(tr);
+    renderRow(id);
+  }
+  updateScore();
+}
+
+renderAll();
+</script>
+</body>
+</html>
