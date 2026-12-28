@@ -52,7 +52,6 @@
 ├── morning/              # morning/index.html
 ├── nalssi/               # 날씨별 복장 추천 스킬 (SKILL.md, references/ux-writing.md)
 ├── PWA.md
-├── process_cases.py      # 케이스 처리 스크립트
 ├── public/               # public/index.html (현재 동작하는 화면)
 ├── sample/               # 샘플 입력 파일
 ├── server.js             # Node.js 서버
