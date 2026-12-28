@@ -198,15 +198,17 @@
   tbody tr:nth-child(even) th { background: #efe9dc; }
 
   .metrics-table { min-width: 900px; }
-  .metrics-table th:first-child, .metrics-table td:first-child { width: 21%; }
+  .metrics-table th:first-child, .metrics-table td:first-child { width: 18%; }
   .metrics-table th:nth-child(2), .metrics-table td:nth-child(2),
   .metrics-table th:nth-child(5), .metrics-table td:nth-child(5) {
     width: 12%;
     text-align: right;
   }
-  .metrics-table th:nth-child(3), .metrics-table td:nth-child(3) { width: 24%; }
-  .metrics-table th:nth-child(4), .metrics-table td:nth-child(4) { width: 31%; }
+  .metrics-table th:nth-child(3), .metrics-table td:nth-child(3) { width: 23%; }
+  .metrics-table th:nth-child(4), .metrics-table td:nth-child(4) { width: 27%; }
 
+  .metrics-table th:nth-child(2), .metrics-table td:nth-child(2) { width: 24%; text-align: left; overflow-wrap: anywhere; }
+  .metrics-table th:nth-child(5), .metrics-table td:nth-child(5) { width: 8%; }
   .roadmap-table { min-width: 640px; }
   .roadmap-table th:first-child, .roadmap-table td:first-child { width: 34%; }
   .roadmap-table th:nth-child(2), .roadmap-table td:nth-child(2) { width: 38%; }
@@ -357,7 +359,7 @@
   <header class="masthead">
     <p class="kicker">현황판 · 오전 6시 전(05:00~05:59 KST) 자동화</p>
     <h1>아침 6시 전에 날씨 확인하고 옷 고르기</h1>
-    <p class="lead">과제와 성공 기준, 남은 확인과 결과물 링크를 한 화면에 모았어요. 현재 값은 아직 확인되지 않아서 비어 있지 않고 ‘아직’으로 적었어요.</p>
+    <p class="lead">과제와 성공 기준, 남은 확인과 결과물 링크를 한 화면에 모았어요. 2026년 12월 28일 기준 확인된 개발·검증 결과와 남은 시험을 표시했어요.</p>
   </header>
 
   <div class="layout">
@@ -396,8 +398,8 @@
         <div class="sec-head">
           <span class="sec-num">02</span>
           <h2>2. 지금과 목표</h2>
-          <p class="sec-note">성공 기준 14가지예요. 지금 값은 아직 확인되지 않았고, 점수도 아직 매기지 않았어요.</p>
-          <p class="note">아직 서비스 사용 기록이 없어 14개 지표의 현재 값은 확인되지 않았어요. 서비스 사용 및 테스트 이후 측정 결과를 목표값과 비교해 성공 기준 충족 여부를 확인해요.</p>
+          <p class="sec-note">topic.html의 성공 기준 28가지와 일치하도록 정리했어요.</p>
+          <p class="note">잠정 평가(12/28): 완전 검증 0개 · 부분 근거 14개 · 채점 보류 14개. 1점=전체 기준 검증, 0.5점=일부 실측 근거, 0점=실패 확인, 보류=근거 부족. 확보 점수 7/28점 (25.0%, 보류 포함 최대점 대비); 최종 달성률은 산정하지 않아요. topic.html의 16·24시간 기준을 유지했으며, 별도 개선 목표인 KST 당일 전체 예보는 미반영 상태예요. 기존 1·2차 QA 5/10·9/10은 개별 기준 점수와 구분해요.</p>
         </div>
         <div class="panel table-scroll">
           <table class="metrics-table">
@@ -411,119 +413,35 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">비/눈이면 우산이나 방수 겉옷 언급</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>비나 눈이 오거나 예정이면 항상 언급</td>
-                <td>강수 조건에서 추천 결과에 우산 또는 방수 겉옷이 포함되는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">바람이 강하면 겉옷 포함</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>풍속 8.0m/s 이상이면 바람 강함·겉옷 노출</td>
-                <td>풍속 8.0m/s 이상일 때 추천 결과에 바람이 강하다는 안내와 겉옷이 포함되는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">기온 5도 이하면 따뜻한 겉옷 포함</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>5도 이하면 따뜻한 겉옷, 1도 이하면 목도리·모자까지</td>
-                <td>기온 5도 이하일 때 따뜻한 겉옷이, 1도 이하일 때 목도리·모자까지 추천되는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">활동량·꾸밈 정도에 맞는 옷 포함</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>활동량과 꾸밈 정도에 적합한 아이템이 포함되는지 확인</td>
-                <td>선택한 활동량과 꾸밈 정도에 맞는 아이템이 후보 목록에 있는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">날씨 값이 응답과 맞음</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>문구에 인용한 값이 API 응답과 일치</td>
-                <td>문구에 인용된 기온·풍속·강수 값이 API 응답과 같은지 대조</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">고르기 선택 기록이 3건 남고 보여짐</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>직접 고른 옷만 남아요. 네 번째로 고르면 가장 오래된 기록이 빠져요. 최근 3건을 보여 주며 같은 옷의 재추천을 차단하지 않아요.</td>
-                <td>네 번 고른 뒤 목록이 최근 3건으로 유지되고 가장 오래된 기록이 밀려나는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">알림이 05시대에 옴</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>크론 실행과 알림 수신이 05시대 안에 있음</td>
-                <td>실행 로그와 알림 수신 시각이 05시 00~59분 안에 있는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">알림에 추천과 우산 유무가 있음</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>알림에 추천 복장과 우산 유무가 들어 있음</td>
-                <td>알림 본문에 추천 복장과 우산 유무가 모두 들어 있는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">맞춤이 시작 때 반영됨</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>시작 때 정한 지역·활동량·꾸밈 정도·패션 스타일에 맞는 복장이 나옴</td>
-                <td>시작 때 정한 네 값이 첫 결과에 반영됐는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">고정 목록 안의 도시만 씀</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>10개 도시만 선택하고, 목록 밖 도시는 선택하지 못함</td>
-                <td>목록 안 도시는 선택되고 목록 밖 도시는 선택되지 않는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">다른 고정 도시로 바꿀 수 있음</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>바꾸면 다음 결과에 반영됨</td>
-                <td>도시를 바꾼 뒤 다음 결과에서 새 도시 기준이 반영되는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">요청 규칙을 지킴</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>고유 User-Agent와 정해진 간격을 지킴</td>
-                <td>모든 요청에 User-Agent가 있고 정해진 간격보다 자주 호출되지 않는지 확인</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">추천 후보 모두 스타일 반영</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>모든 후보가 선택한 패션 스타일의 아이템·실루엣과 부합해요</td>
-                <td>후보별 아이템 목록을 스타일 기준과 대조해요</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-              <tr>
-                <th scope="row">1차 맞은 수 <span style="font-weight:400;color:var(--muted)">(점수)</span></th>
-                <td class="cell-now">5건</td>
-                <td>테스트 10건 중 1차 검토에서 맞은 수</td>
-                <td>eval/score.html에서 C01~C10 중 맞음으로 판정된 1차 검토 건수 확인</td>
-                <td class="cell-score"><span class="badge badge-done">5</span></td>
-              </tr>
-              <tr>
-                <th scope="row">2차 맞은 수 <span style="font-weight:400;color:var(--muted)">(점수)</span></th>
-                <td class="cell-now">9건</td>
-                <td>테스트 10건 중 2차 검토에서 맞은 수</td>
-                <td>eval/score.html에서 C01~C10 중 맞음으로 판정된 2차 검토 건수 확인</td>
-                <td class="cell-score"><span class="badge badge-done">9</span></td>
-              </tr>
-              <tr>
-                <th scope="row">스타일 변경 후 다음 추천 반영</th>
-                <td class="cell-now"><span class="badge badge-still">아직</span></td>
-                <td>설정에서 스타일을 바꾸면 다음 결과에 변경된 스타일이 반영돼요</td>
-                <td>스타일을 바꾼 뒤 새 추천을 확인해요</td>
-                <td class="cell-score"><span class="badge badge-still">아직</span></td>
-              </tr>
-            </tbody>
+<tr><th scope="row">비·눈 대비 준비물</th><td class="cell-now">수원 실예보 추천에 우산 포함 확인. 비·눈 기호만 있는 경우 및 3벌 전체 대조 필요</td><td>강수량이 없어도 비·눈 기호가 있으면 3벌 모두 우산 또는 방수 겉옷 포함</td><td>비와 눈을 각각 입력하고 모든 후보의 실제 아이템과 이유 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">바람이 강하면 겉옷 포함</th><td class="cell-now">8.0m/s 기준은 명시됨. 3℃·15℃ 복합 조건 시험 결과 미제공</td><td>8.0m/s 이상이면 방풍 겉옷과 이유 표시, 추울 때는 보온도 유지</td><td>최저 3℃와 15℃에서 풍속 9m/s와 비·눈을 조합해 방풍·보온·우산 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">최저기온별 보온</th><td class="cell-now">iPhone 테스트 알림에서 패딩·목도리·모자 확인. 온도 경계별 대조 필요</td><td>5℃ 초과~12℃ 이하 일반 겉옷, 5℃ 이하 따뜻한 겉옷, 1℃ 이하 목도리·모자 추가</td><td>최저 1·5·12℃와 각 경계 직후의 아이템 대조</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">활동량·꾸밈 정도에 맞는 옷 포함</th><td class="cell-now">서울 저장 예보에서 활동 5·안꾸 및 활동 1·꾸꾸 각각 3종 확인. 적합성 전체 대조 필요</td><td>활동량과 꾸밈 정도에 적합한 아이템이 포함되는지 확인</td><td>선택한 활동량과 꾸밈 정도에 맞는 아이템이 후보 목록에 있는지 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">날씨 값이 응답과 맞음</th><td class="cell-now">실예보 HTTP 200 및 MET 응답 확인. 화면 문구와 원본 수치 전체 대조 필요</td><td>문구에 인용한 값이 API 응답과 일치</td><td>문구에 인용된 기온·풍속·강수 값이 API 응답과 같은지 대조</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">고르기 선택 기록이 3건 남고 보여짐</th><td class="cell-now">익명 사용자별 최근 3건 저장·복원 확인. 네 번째 선택 시 삭제 시험 근거 미제공</td><td>사용자가 &#x27;이 옷차림으로 고르기&#x27;를 누른 기록이 최근 3건까지 남고 보이며, 새로 고르면 가장 오래된 기록이 밀려요</td><td>네 번 고른 뒤 목록이 최근 3건으로 유지되고 가장 오래된 기록이 밀려나는지 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">아침 자동 추천 및 푸시(예정)</th><td class="cell-now">05:07~05:47 예약 활성화, HTTP 200 인증, iPhone 테스트 푸시 성공. 실제 오전 실행·Android 미검증</td><td>앱을 열지 않아도 매일 05:00~05:59 KST에 한 번 추천·발송</td><td>앱 종료 후 서버 로그와 iOS·Android PWA 수신 시각 및 횟수 대조</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">푸시 본문(예정)과 현재 미리보기</th><td class="cell-now">iPhone 알림에 복장 목록 표시 확인. 우산 유무 명시 여부 미검증</td><td>알림에 추천 복장과 우산 유무가 들어 있음</td><td>알림 본문에 추천 복장과 우산 유무가 모두 들어 있는지 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">맞춤이 시작 때 반영됨</th><td class="cell-now">설정 저장·복원 및 개인화 추천 응답 확인. 최초 결과의 네 값 전체 대조 필요</td><td>시작 때 정한 지역·활동량·꾸밈 정도·패션 스타일에 맞는 복장이 나옴</td><td>시작 때 정한 네 값이 첫 결과에 반영됐는지 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">고정 목록 안의 도시만 씀</th><td class="cell-now">10개 도시 고정 목록 설계 확인. 목록 밖 입력 차단 시험 근거 미제공</td><td>10개 도시만 선택하고, 목록 밖 도시는 선택하지 못함</td><td>목록 안 도시는 선택되고 목록 밖 도시는 선택되지 않는지 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">다른 고정 도시로 바꿀 수 있음</th><td class="cell-now">수원·서울 각각 추천 응답 확인. 동일 세션에서 도시 변경 시험 근거 미제공</td><td>바꾸면 다음 결과에 반영됨</td><td>도시를 바꾼 뒤 다음 결과에서 새 도시 기준이 반영되는지 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">요청 규칙을 지킴</th><td class="cell-now">MET_CONTACT 등록 및 실예보 응답 확인. 실제 User-Agent와 호출 간격 로그 미확인</td><td>고유 User-Agent와 정해진 간격을 지킴</td><td>모든 요청에 User-Agent가 있고 정해진 간격보다 자주 호출되지 않는지 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">후보별 스타일과 구성 차이</th><td class="cell-now">서울 저장 예보에서 남성 스타일 3개 조건 각각 3종 확인(topic.html T4). 전체 스타일·날씨 조합 미검증</td><td>선택한 스타일과 날씨 조건을 지키며 서로 다른 3벌을 목표로 해요</td><td>후보 이름과 순서를 제외한 실제 아이템 구성, 스타일과 날씨 대응을 비교하고 부족하면 사유를 확인해요</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">스타일 변경 후 다음 추천 반영</th><td class="cell-now">스타일별 입력 지원 확인. 동일 세션에서 변경 직후 결과 대조 필요</td><td>설정에서 스타일을 바꾸면 다음 결과에 변경된 스타일이 반영돼요</td><td>스타일을 바꾼 뒤 새 추천을 확인해요</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">추천 시간</th><td class="cell-now">12/28 실응답에서 16시간 추천 범위 및 KST 표시 확인. 과거 자료 혼합 시험 미검증</td><td>생성 시점부터 16시간·UTC 계산과 KST 표시</td><td>과거 예보를 섞고 14:20 생성 시 다음 날 06:20 종료 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">정규화 목표</th><td class="cell-now">12/28 실응답에서 24시간 정규화 및 full 범위 확인. 지정 시각 연속성 시험 미검증</td><td>생성 시점부터 최소 24시간</td><td>05:35 생성 후 다음 날 05:35까지 연속성 대조</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+<tr><th scope="row">현재와 최고·최저</th><td class="cell-now">실예보 최저 −8.2℃ 확인. 26℃ 유지·−10℃ 하락 비교 시험 근거 미제공</td><td>기온 변화와 보온 근거를 세 후보에 반영</td><td>26℃ 유지와 −10℃까지 하락하는 예보 비교</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">기온 차이</th><td class="cell-now">10℃ 이상 탈착 규칙 명시. 9.9·10·15℃ 경계 시험 근거 미제공</td><td>10℃ 이상이면 탈착 안내와 겉옷 한 벌, 최저 12℃ 초과 시 가벼운 겉옷</td><td>차이 9.9·10·15℃, 최저 15℃와 최고 26℃에서 겹침 없이 방풍 조건까지 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">정규화 부족</th><td class="cell-now">16~24시간 미만 예보 처리 규칙 명시. 16·20시간 시험 근거 미제공</td><td>16시간 이상 24시간 미만이면 16시간으로 3벌 제공 및 부족 표시</td><td>16·20시간에서 확보와 활용 시각 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">추천 구간 부족</th><td class="cell-now">16시간 미만 처리 규칙 명시. 1·6·8·12시간 시험 근거 미제공</td><td>16시간 미만도 확보된 자료로 3벌 제공 및 부족 표시</td><td>1·6·8·12시간 분량으로 선택까지 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">유효 예보 없음</th><td class="cell-now">유효 예보 없음 시 재시도 규칙 명시. 빈 응답·과거 자료 시험 근거 미제공</td><td>추천 불가와 재시도 안내</td><td>빈 응답과 과거 자료만 제공한 뒤 재시도</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">예보 공백</th><td class="cell-now">예보 공백 표시 규칙 명시. 중간 한 시간 누락 시험 근거 미제공</td><td>확보·활용 구간과 공백 표시, 나머지 자료 유지</td><td>중간 한 시간을 빼고 양쪽 기온 반영 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">강수 범위</th><td class="cell-now">추천 구간 밖 강수 제외 규칙 명시. 15~18시간 강수 시험 근거 미제공</td><td>추천 구간 밖 수량 제외</td><td>15~18시간 연속 강수에서 첫 한 시간만 합산 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">경계 강수</th><td class="cell-now">경계 강수 분리 불가 표시 규칙 명시. 양쪽 경계 시험 근거 미제공</td><td>분리 불가 표시와 강수 대비, 임의 배분 금지</td><td>양쪽 경계를 걸치는 시간당 강수의 합계와 우산 확인</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">강수량 누락</th><td class="cell-now">0mm와 미제공 구분 규칙 명시. 눈 기호·누락값 대조 근거 미제공</td><td>0mm와 미제공 구분</td><td>현재·시간대·알림 미리보기에서 눈 기호와 누락값 대조</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">캐시 재사용</th><td class="cell-now">캐시 정책 명시. 시계 이동 후 외부 호출 수 및 종료 시각 대조 근거 미제공</td><td>원본을 재사용해 생성 시각과 구간 갱신</td><td>시계를 한 시간 옮겨 외부 호출 수와 종료 시각 비교</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">입력 검사</th><td class="cell-now">네 입력의 HTTP 400 검사 규칙 명시. 비허용값 요청 시험 근거 미제공</td><td>네 입력의 허용값 밖이면 HTTP 400</td><td>목록 밖 값과 활동량 0·6·3.5·7.5 요청</td><td class="cell-score"><span class="badge badge-still">보류</span></td></tr>
+<tr><th scope="row">오류와 연속 변경</th><td class="cell-now">실제 추천 요청 취소 후 HTTP 200 응답 확인. 오류 초기화·역순 응답 시험 미검증</td><td>실패 시 이전 날씨·추천·미리보기 초기화, 최신 응답만 사용</td><td>오류 후 재시도, 도시 역순 응답과 활동량 변경 직후 초기화 요청 수 확인</td><td class="cell-score"><span class="badge badge-todo">0.5</span></td></tr>
+</tbody>
           </table>
         </div>
       </section>
@@ -605,9 +523,9 @@
         <div class="panel">
           <ul class="links">
             <li>
-              <a href="topic_final.html">
-                <span class="name">topic_final.html</span>
-                <span class="desc">과제 설명과 성공 기준 14개가 담긴 원문이에요.</span>
+              <a href="topic.html">
+                <span class="name">topic.html</span>
+                <span class="desc">과제 설명과 성공 기준 28개가 담긴 원문이에요.</span>
               </a>
             </li>
             <li>
@@ -680,6 +598,24 @@
               <a href="work/normalized-weather.json">
                 <span class="name">work/normalized-weather.json</span>
                 <span class="desc">정규화된 날씨 데이터예요.</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/JYA9/my-agent">
+                <span class="name">GitHub 저장소</span>
+                <span class="desc">https://github.com/JYA9/my-agent</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://jya9.github.io/my-agent/">
+                <span class="name">공개 주소</span>
+                <span class="desc">https://jya9.github.io/my-agent/</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://jya9.github.io/my-agent/app/">
+                <span class="name">결과 화면</span>
+                <span class="desc">https://jya9.github.io/my-agent/app/</span>
               </a>
             </li>
           </ul>

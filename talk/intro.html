@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과제 소개 — 아침 6시 전에 날씨 확인하고 옷 고르기</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #f4f1ea;
+    color: #211f1b;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 24px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 32px;
+  }
+  .page-title {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 10px;
+  }
+  .page-sub {
+    font-size: 24px;
+    color: #3a362e;
+    max-width: 70ch;
+    margin: 0 0 28px;
+  }
+  .section {
+    margin-top: 24px;
+  }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0 0 12px;
+  }
+  .sec-num {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4em;
+    height: 2.4em;
+    padding: 0 0.6em;
+    border-radius: 999px;
+    background: #eedfd3;
+    color: #9a5b3c;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .sec-title {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .sec-body {
+    font-size: 24px;
+    color: #3a362e;
+    margin: 0;
+  }
+  .sec-body strong {
+    color: #211f1b;
+  }
+  .numbers-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 24px;
+  }
+  .numbers-table th {
+    background: #ece7db;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 700;
+    border-bottom: 1px solid #dcd5c6;
+  }
+  .numbers-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #dcd5c6;
+    vertical-align: top;
+  }
+  .numbers-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .still {
+    color: #6e675b;
+    font-weight: 700;
+  }
+  .target {
+    color: #9a5b3c;
+    font-weight: 700;
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 20px 16px 24px; }
+    .page-title { font-size: 30px; }
+    .sec-title { font-size: 24px; }
+    .numbers-table { font-size: 24px; }
+    .numbers-table th, .numbers-table td { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="page-title">아침 6시 전에 날씨 확인하고 옷 고르기</h1>
+  <p class="page-sub">지금은 직접 요청해 확보된 예보로 3벌과 준비물을 보고 선택한 3건만 남겨요. 아침 자동 추천과 푸시는 다음 목표예요. — topic.html 한 줄 요약</p>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="sec-num">01</span>
+      <h2 class="sec-title">누가 쓰는지</h2>
+    </div>
+    <p class="sec-body">아침에 옷을 고르느라 <strong>10분 이상 쓰거나</strong>, <strong>비·눈이 오는 날 우산을 잊기 쉬운 분</strong>을 위한 서비스예요.</p>
+    <p class="sec-body" style="margin-top:8px;">목표 사용 환경은 <strong>iOS 및 Android PWA</strong>예요.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">지금 불편한 점</h2>
+    </div>
+    <p class="sec-body"><strong>아침의 10~15분 고민</strong>이 남아 있어요. 지역과 활동, 꾸밈 정도, 패션 스타일을 매번 직접 고르면 후보를 받고, 고르면 기록이 남아요.</p>
+    <p class="sec-body" style="margin-top:8px;"><strong>비·눈이 오는 날 우산을 잊기 쉬워요.</strong> 강수 예보가 있어도 준비물 안내가 빠지면 우산이나 방수 겉옷을 챙기지 못할 수 있어요.</p>
+    <p class="sec-body" style="margin-top:8px;"><strong>지금은 수동 추천만 가능</strong>해요. 앱을 열어야 추천을 볼 수 있고, 매일 아침 자동으로 추천을 만들거나 푸시 알림을 보내는 기능은 아직 예정이에요.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <span class="sec-num">03</span>
+      <h2 class="sec-title">바뀌는 숫자 — 주제 문서 성공 기준의 지금 값과 목표 값</h2>
+    </div>
+    <p class="sec-body" style="margin-bottom:12px; color:#6e675b;">주제 문서(topic.html)의 성공 기준 28가지 중 숫자가 있는 항목이에요. 주제 문서에 지금 값이 없는 항목은 '아직'으로 두었어요.</p>
+    <table class="numbers-table">
+      <thead>
+        <tr>
+          <th scope="col">지표</th>
+          <th scope="col">지금 값</th>
+          <th scope="col">목표 값</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>바람이 강하면 겉옷 포함</td>
+          <td class="still">아직</td>
+          <td class="target">풍속 8.0m/s 이상이면 방풍 겉옷과 이유 표시, 추울 때는 보온도 유지</td>
+        </tr>
+        <tr>
+          <td>최저기온별 보온</td>
+          <td class="still">아직</td>
+          <td class="target">5℃ 초과~12℃ 이하 일반 겉옷, 5℃ 이하 따뜻한 겉옷, 1℃ 이하 목도리·모자 추가</td>
+        </tr>
+        <tr>
+          <td>고르기 선택 기록이 3건 남고 보여짐</td>
+          <td class="still">아직</td>
+          <td class="target">최근 3건까지 남고 보이며, 새로 고르면 가장 오래된 기록이 밀려요</td>
+        </tr>
+        <tr>
+          <td>아침 자동 추천 및 푸시(예정)</td>
+          <td class="still">아직</td>
+          <td class="target">앱을 열지 않아도 매일 05:00~05:59 KST에 한 번 추천·발송</td>
+        </tr>
+        <tr>
+          <td>고정 목록 안의 도시만 씀</td>
+          <td class="still">아직</td>
+          <td class="target">10개 도시만 선택하고, 목록 밖 도시는 선택하지 못함</td>
+        </tr>
+        <tr>
+          <td>후보별 스타일과 구성 차이</td>
+          <td class="still">아직</td>
+          <td class="target">선택한 스타일과 날씨 조건을 지키며 서로 다른 3벌을 목표로 해요</td>
+        </tr>
+        <tr>
+          <td>추천 시간</td>
+          <td class="still">아직</td>
+          <td class="target">생성 시점부터 16시간·UTC 계산과 KST 표시</td>
+        </tr>
+        <tr>
+          <td>정규화 목표</td>
+          <td class="still">아직</td>
+          <td class="target">생성 시점부터 최소 24시간</td>
+        </tr>
+        <tr>
+          <td>기온 차이</td>
+          <td class="still">아직</td>
+          <td class="target">10℃ 이상이면 탈착 안내와 겉옷 한 벌, 최저 12℃ 초과 시 가벼운 겉옷</td>
+        </tr>
+        <tr>
+          <td>강수량 누락</td>
+          <td class="still">아직</td>
+          <td class="target">0mm와 미제공 구분</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="sec-body" style="margin-top:12px; color:#6e675b;">eval/score.html의 C01~C10 채점 결과(맞음·고침·틀림)는 아직 미채점 상태라(모두 0건) 별도 숫자로 넣지 않았어요.</p>
+  </section>
+</main>
+</body>
+</html>
