@@ -1,0 +1,52 @@
+root PASS
+{"time":"2026-12-28T05:44:54.312Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.314Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.315Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.316Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.317Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.318Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.318Z","event":"recommend_failed","stage":"validation","reason":"unknown_city","duration_ms":0}
+{"time":"2026-12-28T05:44:54.319Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.319Z","event":"recommend_failed","stage":"validation","reason":"invalid_fashion_style","duration_ms":0}
+{"time":"2026-12-28T05:44:54.320Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.320Z","event":"weather_request_started","path":"/api/recommend","city":"대전","lat":36.3504,"lon":127.3845}
+{"time":"2026-12-28T05:44:54.366Z","event":"weather_request_finished","status":200,"duration_ms":46}
+{"time":"2026-12-28T05:44:54.367Z","event":"recommend_succeeded","options":3,"duration_ms":47}
+{"time":"2026-12-28T05:44:54.371Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.372Z","event":"weather_request_started","path":"/api/recommend","city":"대전","lat":36.3504,"lon":127.3845}
+{"time":"2026-12-28T05:44:54.376Z","event":"weather_request_finished","status":200,"duration_ms":4}
+{"time":"2026-12-28T05:44:54.376Z","event":"recommend_succeeded","options":3,"duration_ms":5}
+{"time":"2026-12-28T05:44:54.379Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.379Z","event":"weather_request_started","path":"/api/recommend","city":"대구","lat":35.8714,"lon":128.6014}
+{"time":"2026-12-28T05:44:54.380Z","event":"weather_request_finished","status":"error","duration_ms":1,"error":"예보 요청 실패 (503)"}
+{"time":"2026-12-28T05:44:54.380Z","event":"recommend_failed","stage":"processing","duration_ms":1,"error":"예보 요청 실패 (503)"}
+{"time":"2026-12-28T05:44:54.382Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:54.382Z","event":"weather_request_started","path":"/api/recommend","city":"인천","lat":37.4563,"lon":126.7052}
+{"time":"2026-12-28T05:44:54.382Z","event":"weather_request_finished","status":"error","duration_ms":0,"error":"추천에 사용할 예보가 없어요. 다시 시도해 주세요."}
+{"time":"2026-12-28T05:44:54.382Z","event":"recommend_failed","stage":"processing","duration_ms":0,"error":"추천에 사용할 예보가 없어요. 다시 시도해 주세요."}
+HTTP PASS
+{"time":"2026-12-28T05:44:55.181Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:55.182Z","event":"weather_request_started","path":"/api/recommend","city":"서울","lat":37.5665,"lon":126.978}
+{"time":"2026-12-28T05:44:55.188Z","event":"weather_request_finished","status":200,"duration_ms":0}
+{"time":"2026-12-28T05:44:55.188Z","event":"recommend_succeeded","options":3,"duration_ms":0}
+서울 [ 7.6, 5.5, 3.2, 0, -1, 8 ] [
+  '7.6',
+  '5.5',
+  '3.2 m/s',
+  '0.0mm',
+  '구름 조금',
+  '확보 2026. 12. 23. 13:28–2026. 12. 24. 13:28 · 추천 2026. 12. 23. 13:28–2026. 12. 24. 05:28 (KST)'
+] true
+{"time":"2026-12-28T05:44:55.444Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T05:44:55.444Z","event":"weather_request_started","path":"/api/recommend","city":"부산","lat":35.1796,"lon":129.0756}
+{"time":"2026-12-28T05:44:56.340Z","event":"weather_request_finished","status":200,"duration_ms":896}
+{"time":"2026-12-28T05:44:56.340Z","event":"recommend_succeeded","options":3,"duration_ms":896}
+부산 [ 5.5, 1, 7.3, 0, -3.9, 5.5 ] [
+  '5.5',
+  '1.0',
+  '7.3 m/s',
+  '0.0mm',
+  '구름 조금',
+  '확보 2026. 12. 28. 14:44–2026. 12. 29. 14:44 · 추천 2026. 12. 28. 14:44–2026. 12. 29. 06:44 (KST)'
+] false
+D PASS live calls 1

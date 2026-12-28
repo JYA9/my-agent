@@ -1,0 +1,26 @@
+{"time":"2026-12-28T06:19:52.402Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T06:19:52.404Z","event":"weather_request_started","path":"/api/recommend","city":"서울","lat":37.5665,"lon":126.978}
+{"time":"2026-12-28T06:19:52.446Z","event":"weather_request_finished","status":200,"duration_ms":0}
+{"time":"2026-12-28T06:19:52.446Z","event":"recommend_succeeded","options":3,"duration_ms":0}
+manifest standalone
+worker activated [
+  'http://127.0.0.1:58865/icon-192.png',
+  'http://127.0.0.1:58865/icon-512.png',
+  'http://127.0.0.1:58865/apple-touch-icon.png'
+]
+installability {"installabilityErrors":[]}
+375 375
+412 412
+{"time":"2026-12-28T06:19:53.074Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T06:19:53.075Z","event":"weather_request_started","path":"/api/recommend","city":"서울","lat":37.5665,"lon":126.978}
+{"time":"2026-12-28T06:19:53.077Z","event":"weather_request_finished","status":200,"duration_ms":0}
+{"time":"2026-12-28T06:19:53.077Z","event":"recommend_succeeded","options":3,"duration_ms":0}
+{"time":"2026-12-28T06:19:53.183Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T06:19:53.183Z","event":"weather_request_started","path":"/api/recommend","city":"서울","lat":37.5665,"lon":126.978}
+{"time":"2026-12-28T06:19:53.186Z","event":"weather_request_finished","status":200,"duration_ms":0}
+{"time":"2026-12-28T06:19:53.186Z","event":"recommend_succeeded","options":3,"duration_ms":0}
+{"time":"2026-12-28T06:19:53.307Z","event":"request_received","method":"POST","path":"/api/recommend"}
+{"time":"2026-12-28T06:19:53.307Z","event":"weather_request_started","path":"/api/recommend","city":"서울","lat":37.5665,"lon":126.978}
+{"time":"2026-12-28T06:19:53.310Z","event":"weather_request_finished","status":200,"duration_ms":0}
+{"time":"2026-12-28T06:19:53.310Z","event":"recommend_succeeded","options":3,"duration_ms":0}
+manual + storage PASS

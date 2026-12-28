@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>오늘 날씨로 옷 고르기</title>
+<title>nalssi · 오늘 날씨로 옷 고르기</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#3c5a4c">
+<meta name="apple-mobile-web-app-title" content="nalssi">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
   :root {
     --paper: #f4f1ea;
@@ -489,6 +496,10 @@
     .weather-facts div:last-child { grid-column: 1 / -1; }
   }
   @media (max-width: 480px) {
+    select { font-size: 16px; }
+    button { min-height: 44px; }
+    .weather-side, .candidate, .history-item { min-width: 0; overflow-wrap: anywhere; }
+    .rain-list li { flex-wrap: wrap; }
     .weather-facts { grid-template-columns: 1fr; }
     .weather-facts div:last-child { grid-column: auto; }
     .settings-actions { align-items: flex-start; }
@@ -506,7 +517,7 @@
 <body>
 <main class="wrap">
   <header class="masthead">
-    <p class="kicker">아침 6시 · 날씨 확인 후 옷 고르기</p>
+    <p class="kicker">날씨 확인 후 옷 고르기</p>
     <h1>오늘 날씨로 입을 옷 고르기</h1>
     <p class="lead">지역과 활동, 꾸밈 정도, 패션 스타일을 고르면 후보 3벌과 이유를 보여 줘요. 고른 기록은 이 브라우저에 최근 3건만 남아요.</p>
   </header>
@@ -557,6 +568,7 @@
     </div>
     <div class="settings-actions">
       <p class="note" id="settings-note">기본값은 서울·활동 3·꾸안꾸·남성 스타일이에요.</p>
+      <button type="button" class="ghost" id="refresh">다시 추천받기</button>
       <button type="button" id="reset-settings" class="ghost">기본값으로</button>
     </div>
   </section>
@@ -567,6 +579,7 @@
       <h2 id="weather-title">지금 확인할 날씨</h2>
       <p class="sec-note" id="weather-time"></p>
     </div>
+    <p class="note" id="coverage" aria-live="polite"></p>
     <div class="weather-grid">
       <div class="weather-main">
         <p class="temp"><span id="temp">-</span><small>°C</small></p>
@@ -580,7 +593,7 @@
       <div class="weather-side">
         <h3>비/눈 시점과 양</h3>
         <ul id="rain-list" class="rain-list"></ul>
-        <p class="note" id="rain-empty" hidden>지금부터 12시간 안에 비나 눈 예보가 없어요.</p>
+        <p class="note" id="rain-empty" hidden>지금부터 16시간 안에 비나 눈 예보가 없어요.</p>
         <div class="flags" id="flags"></div>
       </div>
     </div>
@@ -602,7 +615,7 @@
       <p class="sec-note">실제 05시대 발송은 서버 스케줄이 필요해서 이번 화면에는 없어요.</p>
     </div>
     <div class="notification" aria-live="polite">
-      <p class="notif-time">오전 5:00</p>
+      <p class="notif-time">05:00~05:59 KST · 예정</p>
       <p class="notif-title">오늘 아침 옷차림 추천</p>
       <p class="notif-body" id="notif-body"></p>
       <p class="notif-meta" id="notif-meta"></p>
@@ -674,6 +687,7 @@
   const fashionInput = document.getElementById('fashion');
   const activityValue = document.getElementById('activity-value');
   const settingsNote = document.getElementById('settings-note');
+  const coverageEl = document.getElementById('coverage');
   const weatherTime = document.getElementById('weather-time');
   const tempEl = document.getElementById('temp');
   const apparentEl = document.getElementById('apparent');
@@ -696,6 +710,7 @@
   let loading = false;
   let error = null;
   let requestId = 0;
+  let currentTimeoutTimer = null;
   const controllers = new Map();
 
   function topFor(style, temp) {
@@ -742,6 +757,20 @@
   }
 
   function fetchRecommendation(city, activity, dress, fashion) {
+    clearTimeout(activityDebounceTimer);
+    activityDebounceTimer = null;
+    // 이전 요청 취소
+    if (currentTimeoutTimer) {
+      clearTimeout(currentTimeoutTimer);
+      currentTimeoutTimer = null;
+    }
+    for (const [prevId, prevController] of controllers.entries()) {
+      if (!prevController.signal.aborted) {
+        prevController.abort();
+      }
+      controllers.delete(prevId);
+    }
+
     const id = ++requestId;
     const controller = new AbortController();
     controllers.set(id, controller);
@@ -756,19 +785,27 @@
         controller.abort();
       }
     }, 15000);
+    currentTimeoutTimer = timeoutTimer;
 
-    fetch(RECOMMEND_API, {
+    return fetch(RECOMMEND_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ city, activity, style: dress, fashion_style: fashion }),
       signal: controller.signal
     })
-      .then((res) => res.json())
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok && !data?.error) throw new Error('HTTP ' + res.status);
+        return data;
+      })
       .then((data) => {
         if (id !== requestId) return;
         controllers.delete(id);
-        clearTimeout(timeoutTimer);
-        if (!data || data.error) {
+        if (currentTimeoutTimer) {
+          clearTimeout(currentTimeoutTimer);
+          currentTimeoutTimer = null;
+        }
+        if (!data?.forecast || data.error || !Array.isArray(data.options) || !data.options.length || data.options.length > 3) {
           error = data?.error || '알 수 없는 오류가 발생했어요.';
           loading = false;
           renderError();
@@ -783,7 +820,10 @@
       .catch((err) => {
         if (id !== requestId) return;
         controllers.delete(id);
-        clearTimeout(timeoutTimer);
+        if (currentTimeoutTimer) {
+          clearTimeout(currentTimeoutTimer);
+          currentTimeoutTimer = null;
+        }
         if (err.name === 'AbortError') {
           if (timeoutReached) {
             error = '날씨 정보를 가져오는 데 시간이 오래 걸리고 있어요. 잠시 후 다시 시도해 주세요.';
@@ -799,6 +839,11 @@
   }
 
   function renderError() {
+    weather = null;
+    candidates = [];
+    for (const el of [tempEl, apparentEl, windEl, precipEl, skyEl]) el.textContent = '—';
+    for (const el of [weatherTime, coverageEl, candidatesNote, rainList, flagsEl, rainEmpty]) el.replaceChildren();
+    rainEmpty.hidden = true;
     candidateList.replaceChildren();
     notifBody.textContent = '';
     notifMeta.textContent = '';
@@ -825,18 +870,33 @@
     }
   }
 
+  function amountText(p) {
+    if (p?.status === 'boundary') return '경계 구간 강수량 분리 불가';
+    return p?.amount_mm == null ? '강수량 정보 없음' : p.amount_mm.toFixed(1) + 'mm';
+  }
+  function rangeText(range) {
+    return formatDateTime(range.start_utc) + '–' + formatDateTime(range.end_utc);
+  }
   function renderWeather() {
     if (!weather) return;
-    weatherTime.textContent = `기준 시각 ${formatTime(weather.time)} · ${settings.city}`;
+    const {normalized, recommended} = weather.coverage;
+    const message = ['확보 ' + rangeText(normalized.actual), '추천 ' + rangeText(recommended.actual) + ' (KST)'];
+    if (!normalized.complete) message.push('24시간 정규화 자료 부족');
+    if (!recommended.complete) message.push('16시간 중 확보된 예보만 반영');
+    if (weather.time) message.push('현재값 기준 ' + formatDateTime(weather.time));
+    if (normalized.gaps.length) message.push('예보 미확보 · 불확실 ' + normalized.gaps.map(rangeText).join(', '));
+    coverageEl.textContent = message.join(' · ');
+    weatherTime.textContent = '추천 생성 ' + formatTime(weather.generation_time) + ' KST · ' + settings.city;
     tempEl.textContent = weather.temperature != null ? weather.temperature.toFixed(1) : '—';
     apparentEl.textContent = weather.apparent_temperature != null ? weather.apparent_temperature.toFixed(1) : '—';
     windEl.textContent = weather.windSpeed != null ? `${weather.windSpeed.toFixed(1)} m/s` : '—';
-    precipEl.textContent = weather.precipitation != null ? `${weather.precipitation.toFixed(1)}mm` : '—';
+    precipEl.textContent = amountText(weather.rain.provided_1h);
     skyEl.textContent = weather.symbol ? (SKY_LABELS[weather.symbol] || weather.symbol) : '—';
 
     rainList.replaceChildren();
     const periods = (weather.rain && weather.rain.periods) ? weather.rain.periods : [];
     if (!periods.length) {
+      rainEmpty.textContent = weather.rain.uncertain ? '강수량 정보가 부족해요.' : '확보한 추천 구간에 비나 눈 예보가 없어요.';
       rainEmpty.hidden = false;
     } else {
       rainEmpty.hidden = true;
@@ -847,7 +907,7 @@
         time.textContent = `${formatDateTime(period.start_utc)}–${formatDateTime(period.end_utc)}`;
         const amount = document.createElement('span');
         amount.className = 'rain-amount';
-        amount.textContent = `${period.amount_mm.toFixed(1)}mm`;
+        amount.textContent = amountText(period);
         const symbol = document.createElement('span');
         symbol.className = 'rain-symbol';
         symbol.textContent = period.symbol_code ? (SKY_LABELS[period.symbol_code] || period.symbol_code) : '비/눈';
@@ -857,11 +917,13 @@
     }
 
     const flags = [];
-    if (weather.rain && weather.rain.has_precipitation) flags.push({ text: '비/눈 예보', cls: 'warn' });
-    if (weather.windSpeed != null && weather.windSpeed >= 8) flags.push({ text: '바람 8.0m/s 이상', cls: 'warn' });
-    if (weather.temperature != null && weather.temperature <= 1) flags.push({ text: '1도 이하', cls: 'warn' });
-    else if (weather.temperature != null && weather.temperature <= 5) flags.push({ text: '5도 이하', cls: 'warn' });
-    if (!flags.length) flags.push({ text: '무난한 날씨예요', cls: 'info' });
+    if (weather.rain && weather.rainSoon) flags.push({ text: '비/눈 예보', cls: 'warn' });
+    const {low, maxWind, spread} = weather.summary;
+    if (spread >= 10) flags.push({ text: '기온 차이 ' + spread + '℃', cls: 'warn' });
+    if (maxWind >= 8) flags.push({ text: '바람 8.0m/s 이상', cls: 'warn' });
+    if (low != null && low <= 1) flags.push({ text: '1도 이하', cls: 'warn' });
+    else if (low != null && low <= 5) flags.push({ text: '5도 이하', cls: 'warn' });
+    if (!flags.length && recommended.complete && !weather.rain.uncertain && low != null && maxWind != null) flags.push({ text: '무난한 날씨예요', cls: 'info' });
     flagsEl.replaceChildren(...flags.map((flag) => {
       const span = document.createElement('span');
       span.className = `flag ${flag.cls}`;
@@ -915,12 +977,13 @@
       card.append(top, label, items, reasons, button);
       candidateList.appendChild(card);
     });
-    const time = weather ? formatTime(weather.time) : '—';
+    const time = weather ? formatTime(weather.generation_time) : '—';
     candidatesNote.textContent = `${settings.city} · ${time} 기준 · ${candidates.length}벌`;
+    if (candidates.length < 3) candidatesNote.textContent += " · 조건에 맞는 서로 다른 조합만 표시했어요.";
   }
 
   function selectOption(candidate) {
-    if (!weather || loading) return;
+    if (!weather || loading || activityDebounceTimer || !candidates.includes(candidate)) return;
     const record = {
       date: new Date().toISOString(),
       city: settings.city,
@@ -1001,10 +1064,10 @@
       return;
     }
     const umbrella = first.items.includes('우산') ? '포함' : '없음';
-    const rainText = (weather.rain && weather.rain.periods && weather.rain.periods.length)
-      ? ` ${weather.rain.periods.map((p) => `${formatTime(p.start_local)}–${formatTime(p.end_local)} ${p.amount_mm.toFixed(1)}mm`).join(', ')} 비/눈 예보`
-      : ' 지금 비/눈 예보 없음';
-    notifBody.textContent = `${settings.city} · ${formatTime(weather.time)} 기준 ${weather.temperature != null ? weather.temperature.toFixed(1) + '°C' : '—'}, 바람 ${weather.windSpeed != null ? weather.windSpeed.toFixed(1) + 'm/s' : '—'}${rainText}. 추천: ${first.name} (${first.items.join('·')}). 우산: ${umbrella}.`;
+    const rainText = weather.rain.periods.length
+      ? ' ' + weather.rain.periods.map(p => rangeText(p) + ' ' + amountText(p)).join(', ') + ' 비/눈 예보'
+      : ' ' + rainEmpty.textContent + ' 현재 ' + amountText(weather.rain.provided_1h);
+    notifBody.textContent = `${settings.city} · ${formatTime(weather.generation_time)} 기준 ${weather.temperature != null ? weather.temperature.toFixed(1) + '°C' : '—'}, 바람 ${weather.windSpeed != null ? weather.windSpeed.toFixed(1) + 'm/s' : '—'}${rainText}. 추천: ${first.name} (${first.items.join('·')}). 우산: ${umbrella}.`;
     notifMeta.textContent = '알림 본문에 추천 복장과 우산 유무를 담았어요. 첫 후보를 기준으로 보여 줘요.';
   }
 
@@ -1025,6 +1088,7 @@
     activityInput.value = settings.activity;
     dressInput.value = settings.dress;
     fashionInput.value = settings.fashion;
+    saveSettings();
     fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
   }
 
@@ -1084,14 +1148,30 @@
     fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
   });
   activityInput.addEventListener('input', () => {
+    requestId++;
+    for (const controller of controllers.values()) controller.abort();
+    controllers.clear();
+    clearTimeout(currentTimeoutTimer);
+    currentTimeoutTimer = null;
+    loading = true;
+    error = null;
+    renderError();
     settings.activity = activityInput.value;
     activityValue.textContent = `${settings.activity}점`;
     saveSettings();
     if (activityDebounceTimer) clearTimeout(activityDebounceTimer);
-    activityDebounceTimer = setTimeout(() => fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion), 400);
+    activityDebounceTimer = setTimeout(() => {
+      fetchRecommendation(settings.city, Number(settings.activity), settings.dress, settings.fashion);
+      activityDebounceTimer = null;
+    }, 400);
   });
   resetButton.addEventListener('click', () => applySettings(DEFAULTS));
+  document.getElementById('refresh').addEventListener('click', () => applySettings(settings));
+  renderHistory();
   applySettings(loadSettings());
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    navigator.serviceWorker.register('/sw.js').catch(err => console.warn('nalssi SW', err));
+  }
 </script>
 </body>
 </html>
