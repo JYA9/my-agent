@@ -1906,17 +1906,24 @@
 
     try {
       if (test && !localPreview) {
+        testButton.disabled = true;
+        const registration = await serviceWorker;
+        const subscription = await registration?.pushManager?.getSubscription();
+        if (notificationController !== controller) return;
+        if (!subscription || Notification.permission !== 'granted') {
+          pushStatus.textContent = '이 기기 알림 켜기에서 알림을 먼저 허용해 주세요.';
+          return;
+        }
         saveSettings();
         await pendingWrite;
         await ensureSession();
-        const result = await action('test');
+        const result = await action('test', { endpoint: subscription.endpoint });
         if (notificationController !== controller) return;
         if (result.result) renderNotification(result.result, true);
-        pushStatus.textContent = result.skipped ? '오늘 테스트 알림이 이미 접수됐어요.'
-          : !result.devices ? '먼저 이 기기에서 알림을 허용해 주세요.'
-          : result.failed ? '전송에 실패했어요. 잠시 후 다시 시도해 주세요.'
-          : result.sent ? '테스트 알림을 보냈어요. 기기의 알림을 확인해 주세요.'
-          : '테스트 알림이 이미 접수됐어요.';
+        pushStatus.textContent = result.skipped ? '잠시 기다린 뒤 다시 눌러 주세요.'
+          : !result.devices ? '이 기기 알림 켜기에서 알림을 다시 연결해 주세요.'
+          : result.sent ? '이 기기로 테스트 알림을 보냈어요. 알림 센터를 확인해 주세요.'
+          : '전송에 실패했어요. 잠시 후 다시 시도해 주세요.';
       } else {
         const result = await requestRecommendation(controller.signal);
         if (notificationController !== controller) return;
@@ -1930,6 +1937,7 @@
         ? '추천을 가져오는 데 시간이 오래 걸려요. 다시 시도해 주세요.'
         : error.message;
     } finally {
+      if (test) testButton.disabled = false;
       clearTimeout(timeout);
     }
   }

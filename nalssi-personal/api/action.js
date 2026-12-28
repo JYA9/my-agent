@@ -1,7 +1,7 @@
 const {equal,identity,session}=require('../lib/anonymous.cjs');
 const {recommend,validate}=require('../lib/forecast.cjs');
 const {db,rpc}=require('../lib/db.cjs');
-const {morning,subscription,kstDay}=require('../lib/morning.cjs');
+const {morning,subscription,kstDay,testNotification}=require('../lib/morning.cjs');
 const crypto=require('node:crypto');
 module.exports=async function(req,res){
  res.setHeader('Cache-Control','private, no-store');
@@ -33,7 +33,7 @@ module.exports=async function(req,res){
  const id=crypto.createHash('sha256').update(s.endpoint).digest('hex');
  await db('nalssi_subscriptions',{method:'POST',prefer:'resolution=ignore-duplicates',data:{id,uid,subscription:s}});
  if(!(await db('nalssi_subscriptions?select=id&'+filter+'&id=eq.'+id)).length)return res.status(409).json({error:'기존 기기 구독을 해제한 뒤 다시 연결해 주세요.'})}
- else if(op==='test')return res.json(await morning({test:true,uid}));
+ else if(op==='test')return res.json(await testNotification(uid,b.endpoint));
  else return res.status(404).end();
  return res.json({ok:true});
  }catch(e){console.error('nalssi operation',op,e.status||502);return res.status(e.status||502).json({error:e.status===400||e.status===503?e.message:'요청을 처리하지 못했어요. 서버 연결과 예보 설정을 확인한 뒤 다시 시도해 주세요.'})}
