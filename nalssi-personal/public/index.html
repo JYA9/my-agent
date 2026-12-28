@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>nalssi · 오늘 날씨로 옷 고르기</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon-192.png">
+<meta name="theme-color" content="#3c5a4c">
+<meta name="apple-mobile-web-app-title" content="nalssi">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --accent-soft: #eedfd3;
+    --pine: #3c5a4c;
+    --pine-soft: #dfe7e1;
+    --amber-soft: #f2e6cf;
+    --gray-soft: #e8e4dc;
+    --blue-soft: #e6edf5;
+    --step-current: #9a5b3c;
+    --step-done: #3c5a4c;
+    --step-upcoming: #b3aa9a;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    line-break: strict;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px) clamp(40px, 6vw, 80px);
+  }
+  .masthead {
+    padding: clamp(18px, 3vw, 34px) 0 clamp(24px, 3.4vw, 40px);
+    border-bottom: 1px solid var(--line);
+  }
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.86rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .lead {
+    margin: 0;
+    max-width: 62ch;
+    color: #3a362e;
+    font-size: clamp(0.98rem, 1.2vw, 1.1rem);
+  }
+  .example-badge::before {
+    content: "ⓘ";
+    font-size: 1rem;
+  }
+
+  /* 진행 표시 */
+  .progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
+    margin-block: 32px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .step .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--gray-soft);
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 800;
+    transition: background 0.2s, color 0.2s;
+    aspect-ratio: 1;
+    box-sizing: border-box;
+    line-height: normal;
+  }
+  .step.done .num {
+    background: var(--step-done);
+    color: #fff;
+  }
+  .step.done { color: var(--step-done); }
+  .step.current .num {
+    background: var(--step-current);
+    color: #fff;
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .step.current { color: var(--step-current); }
+  .step.current::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--step-current);
+    border-radius: 2px;
+    margin: 6px 0 0;
+  }
+  .step.upcoming .num {
+    background: var(--gray-soft);
+    color: var(--muted);
+  }
+  .step .label { white-space: nowrap; }
+
+  /* 한 단계 카드 */
+  .stage {
+    display: none;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .stage.active { display: block; }
+
+  .stage-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(22px, 3vw, 40px);
+  }
+  .stage-title {
+    margin: 0 0 6px;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .stage-sub {
+    margin: 0 0 28px;
+    color: var(--muted);
+    font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  }
+
+  .field {
+    display: grid;
+    gap: 7px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .field select, .field input[type="range"] {
+    width: 100%;
+    font: inherit;
+    font-weight: 500;
+  }
+  .field select {
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .field select:focus-visible, .field input:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .field input[type="range"] {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: var(--accent);
+    margin: 10px 0 0;
+  }
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  #activity-value {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .option-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    user-select: none;
+  }
+  .pill:hover { background: var(--gray-soft); }
+  .pill.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #6b3f2a;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .pill .check {
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .pill.selected .check {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  /* ── 21st.dev Select 스타일 부품 (React·Tailwind 없이 HTML/CSS/JS로 구현) ── */
+  .select-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .select-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: 30px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    box-shadow: 0 1px 2px rgba(33, 31, 27, 0.04);
+    text-align: left;
+    line-height: 1.4;
+  }
+  .select-trigger:hover {
+    border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(154, 91, 60, 0.12);
+  }
+  .select-trigger.open {
+    border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(154, 91, 60, 0.2);
+    transform: scale(0.98);
+  }
+  .select-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2em;
+    height: 2.2em;
+    border-radius: 50%;
+    background: var(--gray-soft);
+    font-size: 1.1rem;
+    flex: 0 0 auto;
+  }
+  .select-label {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .select-description {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-left: auto;
+    padding-right: 6px;
+    white-space: nowrap;
+  }
+  .select-chevron {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 0.72rem;
+    transition: transform 0.25s;
+    line-height: 1;
+  }
+  .select-trigger.open .select-chevron {
+    transform: rotate(180deg);
+  }
+  .select-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 10px 32px rgba(33, 31, 27, 0.14);
+    z-index: 30;
+    overflow: hidden;
+    animation: selectSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes selectSlideIn {
+    from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .select-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--gray-soft);
+  }
+  .select-head-title {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .select-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: var(--card);
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1;
+    transition: background 0.15s, color 0.15s;
+  }
+  .select-close:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+  .select-list {
+    padding: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .select-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--ink);
+    transition: background 0.15s, color 0.15s;
+  }
+  .select-item:hover {
+    background: var(--accent-soft);
+    color: #6b3f2a;
+  }
+  .select-item.selected {
+    background: var(--accent-soft);
+    color: #6b3f2a;
+  }
+  .select-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1em;
+    height: 2.1em;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 1rem;
+    flex: 0 0 auto;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .select-item.selected .select-item-icon {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .select-item-label {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .select-item-description {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-left: auto;
+    padding-left: 8px;
+    white-space: nowrap;
+  }
+  .select-item.selected .select-item-description {
+    color: var(--accent);
+  }
+
+  .stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .stage-actions-left {
+    display: flex;
+    gap: 10px;
+  }
+  button {
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    padding: 12px 22px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+  .btn-primary:hover { background: #86492f; }
+  .btn-ghost {
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.96rem;
+    min-height: 44px;
+  }
+  .btn-ghost:hover { background: #f2ede2; }
+  .btn-ghost:disabled, .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: 10px;
+  }
+
+  /* 결과 화면 */
+  .result-section {
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .weather-now {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(18px, 2.6vw, 30px);
+    margin: 0 0 28px;
+  }
+  .weather-now-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .weather-now h2 {
+    margin: 0 0 18px;
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    font-weight: 800;
+  }
+  .weather-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+  .weather-main {
+    padding: clamp(18px, 2.6vw, 30px);
+    border-right: 1px solid var(--line);
+  }
+  .weather-side {
+    padding: clamp(18px, 2.6vw, 30px);
+  }
+  .temp {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: clamp(3rem, 7vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .temp small {
+    margin-top: 0.55em;
+    font-size: 0.35em;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+  .apparent {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .weather-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 22px 0 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .weather-facts div { min-width: 0; }
+  .weather-facts dt {
+    margin: 0 0 3px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .weather-facts dd {
+    margin: 0;
+    font-size: clamp(0.98rem, 1.4vw, 1.1rem);
+    font-weight: 700;
+  }
+  .weather-side h3 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .rain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .rain-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+  }
+  .rain-list .rain-time {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .rain-list .rain-amount {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .rain-list .rain-symbol {
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+  .flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 16px;
+  }
+  .flag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gray-soft);
+    color: #4b463d;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .flag.warn { background: var(--amber-soft); color: #6b4d1f; }
+  .flag.info { background: var(--blue-soft); color: #23466b; }
+
+  .candidates-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px 14px;
+    margin: 0 0 18px;
+    flex-wrap: wrap;
+  }
+  .candidates-head .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.1em;
+    height: 2.1em;
+    padding: 0 0.6em;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: clamp(0.76rem, 1vw, 0.9rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .candidates-head h2 {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .candidates-head .sec-note {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.88rem, 1vw, 0.96rem);
+  }
+
+  .candidate-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .candidate {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 2.4vw, 26px);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .candidate-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 0 0 12px;
+  }
+  .candidate-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .candidate h3 {
+    margin: 0;
+    font-size: clamp(1.08rem, 1.8vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .candidate-label {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .item-list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .item-list li {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .item-list li.essential {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #6b3f2a;
+  }
+  .reason-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    flex: 1 1 auto;
+  }
+  .reason-list li {
+    position: relative;
+    padding-left: 18px;
+    color: #3a362e;
+    font-size: 0.94rem;
+  }
+  .reason-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+  }
+  .candidate .select {
+    margin-top: auto;
+    width: 100%;
+    font: inherit;
+    font-weight: 800;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .candidate .select:hover { background: #86492f; }
+
+  .result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 24px 0 0;
+  }
+  .btn-link {
+    font: inherit;
+    font-weight: 700;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 0.96rem;
+  }
+  .btn-link:hover { background: #f2ede2; }
+
+  footer {
+    margin-top: clamp(28px, 5vw, 56px);
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .note {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(0.9rem, 1.05vw, 1rem);
+  }
+  .note strong { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .weather-grid { grid-template-columns: 1fr; }
+    .weather-main { border-right: 0; border-bottom: 1px solid var(--line); }
+    .weather-facts { grid-template-columns: 1fr 1fr; }
+    .weather-facts div:last-child { grid-column: 1 / -1; }
+    .candidate-list { grid-template-columns: 1fr; }
+    .step .label { display: none; }
+  }
+  @media (max-width: 480px) {
+    select { font-size: 16px; }
+    button { min-height: 44px; }
+    .weather-side, .candidate { min-width: 0; overflow-wrap: anywhere; }
+    .rain-list li { flex-wrap: wrap; }
+    .weather-facts { grid-template-columns: 1fr; }
+    .weather-facts div:last-child { grid-column: auto; }
+  }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    .candidate { border: 1px solid #999; box-shadow: none; }
+    .candidate .select { display: none; }
+  }
+  .alert-tools { margin-top: 20px; }
+  .alert-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .alert-primary {
+    display: flex;
+    flex: 0 0 100%;
+    justify-content: center;
+  }
+  .alert-toggle {
+    position: relative;
+    isolation: isolate;
+    min-height: 56px;
+    padding: 0 20px 0 70px;
+    border: 2px solid #355247;
+    border-radius: 999px;
+    background: linear-gradient(#3c5a4c, #304b3f);
+    color: #fffaf3;
+    box-shadow: inset 0 1px 1px #fff4, inset 0 3px 8px #243a2b4d, 0 5px 12px #211f1b20;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .alert-toggle::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: 52px;
+    border-radius: 999px;
+    background: linear-gradient(#9a5b3c, #81472e);
+    box-shadow: inset 0 2px 4px #fff4, inset 0 -3px 5px #582c244d, 0 2px 6px #0004;
+    transition: width .45s cubic-bezier(.22, 1, .36, 1);
+  }
+  .alert-toggle-icon {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset: 4px auto 4px 4px;
+    width: 52px;
+    color: inherit;
+  }
+  .alert-toggle-icon svg { width: 23px; height: 23px; }
+  .alert-toggle-icon .alert-bell { display: none; }
+  .alert-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .alert-toggle[aria-expanded="true"]::before, .alert-toggle:focus-visible::before { width: calc(100% - 8px); }
+  .alert-toggle[aria-expanded="true"] .alert-arrow, .alert-toggle:focus-visible .alert-arrow { display: none; }
+  .alert-toggle[aria-expanded="true"] .alert-bell, .alert-toggle:focus-visible .alert-bell { display: block; }
+  @media (hover: hover) {
+    .alert-toggle:hover::before { width: calc(100% - 8px); }
+    .alert-toggle:hover .alert-arrow { display: none; }
+    .alert-toggle:hover .alert-bell { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .alert-toggle::before { transition: none; }
+  }
+  .alert-tools .btn-link[aria-expanded="true"] { background: var(--pine-soft); }
+  .alert-panel, .choice-history {
+    margin-top: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .choice-history { margin-top: 28px; }
+  .alert-panel h2, .choice-history h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .install-guide p { margin: 8px 0; }
+  .install-guide .btn-primary { margin-top: 6px; }
+  .push-card {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    max-width: 575px;
+    padding: 14px;
+    border: 1px solid #657674;
+    border-radius: 20px;
+    background: linear-gradient(130deg, #354445, #253233);
+    color: #fff;
+  }
+  .push-card[hidden] { display: none; }
+  .push-card img { width: 46px; height: 46px; border-radius: 12px; }
+  .push-card p { margin: 0; }
+  .push-title { font-weight: 800; }
+  .push-app { color: #e0e9e7; font-size: .85rem; }
+  .alert-panel .note:not(:empty), #alert-status:not(:empty) { margin-top: 8px; }
+  .history-item { border-top: 1px solid var(--line); padding: 12px 0; }
+  .history-top { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); }
+  .history-item h3, .history-items { margin: 4px 0; }
+  #recommendation-status:empty, #weather-time:empty { display: none; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="masthead">
+    <p class="kicker">날씨 확인 후 옷 고르기</p>
+    <h1>오늘 날씨로 입을 옷 고르기</h1>
+    <p class="lead">지역과 활동, 꾸밈 정도, 패션 스타일을 순서대로 고르면 후보를 최대 3벌까지 추천하고 이유를 보여줘요.</p>
+  </header>
+
+  <section class="alert-tools" aria-label="아침 옷차림 알림">
+    <div class="alert-actions">
+      <div class="alert-primary">
+        <button type="button" class="alert-toggle" id="enable-push" aria-expanded="false" aria-controls="install-guide">
+          <span class="alert-toggle-icon" aria-hidden="true">
+            <svg class="alert-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h2m3 0h10m-6-6 6 6-6 6"/>
+            </svg>
+            <svg class="alert-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>
+            </svg>
+          </span>
+          이 기기 알림 켜기
+        </button>
+      </div>
+      <button type="button" class="btn-link" id="demo-push" aria-controls="notification-preview">테스트 알림 보내기</button>
+      <button type="button" class="btn-link" id="show-notification" aria-expanded="false" aria-controls="notification-preview">아침 알림 미리보기</button>
+    </div>
+    <section class="alert-panel install-guide" id="install-guide" aria-label="홈 화면 추가 안내" hidden>
+      <p>홈 화면에 추가하면 앱에서 이 기기의 아침 알림을 켤 수 있어요.</p>
+      <p><strong>iPhone</strong> · Safari에서 이 페이지를 열고 <strong>공유 → 홈 화면에 추가</strong>를 누르세요. ‘웹 앱으로 열기’가 보이면 켠 뒤 <strong>추가</strong>를 누르세요.</p>
+      <p><strong>Android</strong> · Chrome에서 이 페이지를 열고 <strong>⋮ → 설치 및 바로가기 만들기</strong> 또는 <strong>홈 화면에 추가</strong>를 누른 뒤 <strong>설치</strong>를 선택하세요.</p>
+      <p>홈 화면의 nalssi 아이콘을 열고 아래에서 알림을 허용하세요.</p>
+      <button type="button" class="btn-primary" id="subscribe-push">알림 허용하기</button>
+    </section>
+    <section class="alert-panel" id="notification-preview" aria-labelledby="notification-title" hidden>
+      <h2 id="notification-title">아침 알림 미리보기</h2>
+      <div class="push-card" id="push-card" hidden>
+        <img src="/icon-192.png" alt="" width="46" height="46">
+        <div>
+          <p class="push-title" id="notif-title"></p>
+          <p class="push-app">from nalssi</p>
+          <p id="notif-body"></p>
+        </div>
+      </div>
+      <p class="note" id="notif-status" role="status"></p>
+    </section>
+    <p class="note" id="alert-status" role="status"></p>
+    <div id="daily"></div>
+  </section>
+
+  <!-- 진행 표시 -->
+  <nav class="progress" aria-label="진행 단계">
+    <span class="step current" data-step="1"><span class="num">1</span><span class="label">도시 선택</span></span>
+    <span class="step upcoming" data-step="2"><span class="num">2</span><span class="label">활동 선택</span></span>
+    <span class="step upcoming" data-step="3"><span class="num">3</span><span class="label">꾸밈 정도</span></span>
+    <span class="step upcoming" data-step="4"><span class="num">4</span><span class="label">패션 스타일</span></span>
+    <span class="step upcoming" data-step="5"><span class="num">5</span><span class="label">추천받기</span></span>
+  </nav>
+
+  <!-- 단계 1: 도시 선택 -->
+  <section class="stage active" id="stage-1">
+    <div class="stage-card">
+      <h2 class="stage-title">어디에서 입을까요?</h2>
+      <p class="stage-sub">추천을 받을 도시를 골라 주세요.</p>
+      <div class="select-card" id="select-city">
+        <div class="select-trigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-icon">🏙️</span>
+          <span class="select-label" id="select-city-label">서울</span>
+          <span class="select-chevron">▼</span>
+        </div>
+        <div class="select-dropdown" hidden>
+          <div class="select-head">
+            <strong class="select-head-title">도시 선택</strong>
+            <button type="button" class="select-close" aria-label="선택창 닫기">×</button>
+          </div>
+          <div class="select-list" role="listbox">
+            <div class="select-item selected" data-value="서울">
+              <span class="select-item-icon">🏙️</span>
+              <span class="select-item-label">서울</span>
+            </div>
+            <div class="select-item" data-value="부산">
+              <span class="select-item-icon">🌉</span>
+              <span class="select-item-label">부산</span>
+            </div>
+            <div class="select-item" data-value="대구">
+              <span class="select-item-icon">🔶</span>
+              <span class="select-item-label">대구</span>
+            </div>
+            <div class="select-item" data-value="인천">
+              <span class="select-item-icon">✈️</span>
+              <span class="select-item-label">인천</span>
+            </div>
+            <div class="select-item" data-value="광주">
+              <span class="select-item-icon">🌿</span>
+              <span class="select-item-label">광주</span>
+            </div>
+            <div class="select-item" data-value="대전">
+              <span class="select-item-icon">🔭</span>
+              <span class="select-item-label">대전</span>
+            </div>
+            <div class="select-item" data-value="울산">
+              <span class="select-item-icon">🏭</span>
+              <span class="select-item-label">울산</span>
+            </div>
+            <div class="select-item" data-value="세종">
+              <span class="select-item-icon">🏛️</span>
+              <span class="select-item-label">세종</span>
+            </div>
+            <div class="select-item" data-value="수원">
+              <span class="select-item-icon">⛰️</span>
+              <span class="select-item-label">수원</span>
+            </div>
+            <div class="select-item" data-value="제주">
+              <span class="select-item-icon">🌊</span>
+              <span class="select-item-label">제주</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-actions">
+      <div class="stage-actions-left"></div>
+      <button type="button" class="btn-primary" data-next="2">다음</button>
+    </div>
+  </section>
+
+  <!-- 단계 2: 활동 선택 -->
+  <section class="stage" id="stage-2">
+    <div class="stage-card">
+      <h2 class="stage-title">오늘 얼마나 움직일까요?</h2>
+      <p class="stage-sub">움직임 정도를 1~5점 중에서 골라 주세요.</p>
+      <div class="field">
+        <label for="activity">활동 (움직임 정도)</label>
+        <input id="activity" type="range" min="1" max="5" step="1" value="3">
+        <span class="range-labels">
+          <span>1점 · 거의 움직이지 않음</span>
+          <span id="activity-value">3점 · 보통</span>
+          <span>5점 · 계속 움직임</span>
+        </span>
+      </div>
+    </div>
+    <div class="stage-actions">
+      <div class="stage-actions-left">
+        <button type="button" class="btn-ghost" data-prev>이전</button>
+      </div>
+      <button type="button" class="btn-primary" data-next="3">다음</button>
+    </div>
+  </section>
+
+  <!-- 단계 3: 꾸밈 정도 -->
+  <section class="stage" id="stage-3">
+    <div class="stage-card">
+      <h2 class="stage-title">오늘 얼마나 꾸밀까요?</h2>
+      <p class="stage-sub">꾸밈 정도를 골라 주세요.</p>
+      <div class="select-card" id="select-dress">
+        <div class="select-trigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-icon">🧶</span>
+          <span class="select-label" id="select-dress-label">꾸안꾸</span>
+          <span class="select-description" id="select-dress-desc">자연스럽게 조금 꾸민 날</span>
+          <span class="select-chevron">▼</span>
+        </div>
+        <div class="select-dropdown" hidden>
+          <div class="select-head">
+            <strong class="select-head-title">꾸밈 정도 선택</strong>
+            <button type="button" class="select-close" aria-label="선택창 닫기">×</button>
+          </div>
+          <div class="select-list" role="listbox">
+            <div class="select-item" data-value="plain">
+              <span class="select-item-icon">👕</span>
+              <span class="select-item-label">안꾸</span>
+              <span class="select-item-description">꾸미고 싶지 않은 날</span>
+            </div>
+            <div class="select-item selected" data-value="soft">
+              <span class="select-item-icon">🧶</span>
+              <span class="select-item-label">꾸안꾸</span>
+              <span class="select-item-description">자연스럽게 조금 꾸민 날</span>
+            </div>
+            <div class="select-item" data-value="dressed">
+              <span class="select-item-icon">👗</span>
+              <span class="select-item-label">꾸꾸</span>
+              <span class="select-item-description">제대로 꾸민 날</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-actions">
+      <div class="stage-actions-left">
+        <button type="button" class="btn-ghost" data-prev>이전</button>
+      </div>
+      <button type="button" class="btn-primary" data-next="4">다음</button>
+    </div>
+  </section>
+
+  <!-- 단계 4: 패션 스타일 -->
+  <section class="stage" id="stage-4">
+    <div class="stage-card">
+      <h2 class="stage-title">어떤 패션 스타일을 선호하나요?</h2>
+      <p class="stage-sub">선호하는 스타일을 골라 주세요.</p>
+      <div class="select-card" id="select-fashion">
+        <div class="select-trigger" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-icon">🎩</span>
+          <span class="select-label" id="select-fashion-label">남성 스타일</span>
+          <span class="select-chevron">▼</span>
+        </div>
+        <div class="select-dropdown" hidden>
+          <div class="select-head">
+            <strong class="select-head-title">패션 스타일 선택</strong>
+            <button type="button" class="select-close" aria-label="선택창 닫기">×</button>
+          </div>
+          <div class="select-list" role="listbox">
+            <div class="select-item selected" data-value="masculine">
+              <span class="select-item-icon">🎩</span>
+              <span class="select-item-label">남성 스타일</span>
+              <span class="select-item-description">직선적인 실루엣</span>
+            </div>
+            <div class="select-item" data-value="feminine">
+              <span class="select-item-icon">👒</span>
+              <span class="select-item-label">여성 스타일</span>
+              <span class="select-item-description">다양한 실루엣과 디테일</span>
+            </div>
+            <div class="select-item" data-value="unisex">
+              <span class="select-item-icon">🌿</span>
+              <span class="select-item-label">유니섹스</span>
+              <span class="select-item-description">성별 구분 없는 범용 디자인</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-actions">
+      <div class="stage-actions-left">
+        <button type="button" class="btn-ghost" data-prev>이전</button>
+      </div>
+      <button type="button" class="btn-primary" data-next="5">다음</button>
+    </div>
+  </section>
+
+  <!-- 단계 5: 추천받기 -->
+  <section class="stage" id="stage-5">
+    <div class="stage-card">
+      <h2 class="stage-title"> 추천을 받아볼까요?</h2>
+      <p class="stage-sub" id="confirm-summary">아래 선택 내용을 확인하고 추천받기 버튼을 눌러 주세요.</p>
+      <div style="background: var(--gray-soft); border-radius: 12px; padding: 16px 20px; margin: 0 0 8px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.96rem;">
+          <span><strong>도시</strong> <span id="confirm-city">서울</span></span>
+          <span><strong>활동</strong> <span id="confirm-activity">3점</span></span>
+          <span><strong>꾸밈</strong> <span id="confirm-dress">꾸안꾸</span></span>
+          <span><strong>스타일</strong> <span id="confirm-fashion">남성 스타일</span></span>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="recommendation-status" role="status"></p>
+    <div class="stage-actions">
+      <div class="stage-actions-left">
+        <button type="button" class="btn-ghost" data-prev>이전</button>
+      </div>
+      <button type="button" class="btn-primary" id="get-recommendation">추천받기</button>
+    </div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section class="result-section" id="result-section" hidden>
+    <div class="weather-now">
+      <div class="weather-now-head">지금 확인할 날씨</div>
+      <h2 id="weather-city">서울 날씨</h2>
+      <p class="note" id="weather-time"></p>
+      <div class="weather-grid">
+        <div class="weather-main">
+          <p class="temp"><span id="temp">-</span><small>°C</small></p>
+          <p class="apparent">체감 <span id="apparent">-</span>°C</p>
+          <dl class="weather-facts">
+            <div><dt>바람</dt><dd id="wind">-</dd></div>
+            <div><dt>현재 강수</dt><dd id="precip">-</dd></div>
+            <div><dt>하늘</dt><dd id="sky">-</dd></div>
+          </dl>
+        </div>
+        <div class="weather-side">
+          <h3>비/눈 시점과 양</h3>
+          <ul id="rain-list" class="rain-list"></ul>
+          <p id="rain-empty" hidden style="color:var(--muted); font-size:0.9rem;"></p>
+          <div class="flags" id="flags"></div>
+        </div>
+      </div>
+      <p class="note" id="coverage"></p>
+    </div>
+
+    <div class="candidates-head">
+      <span class="sec-num">추천</span>
+      <h2>오늘 입을 옷차림 후보</h2>
+      <p class="sec-note" id="candidates-note"></p>
+    </div>
+    <div id="candidate-list" class="candidate-list"></div>
+
+    <div class="result-actions">
+      <button type="button" class="btn-link" id="edit-conditions">조건 수정</button>
+    </div>
+  </section>
+
+  <section class="choice-history" aria-labelledby="history-title">
+    <h2 id="history-title">최근 고른 옷차림</h2>
+    <div id="history-list" aria-live="polite"></div>
+    <p class="note" id="sync" role="status"></p>
+  </section>
+<footer><a href="https://www.met.no/en">Weather data from MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 시간대별 예보를 옷차림 추천에 맞게 가공했습니다.</footer>
+</main>
+
+<script>
+  const DEFAULTS = { city: '서울', activity: '3', dress: 'soft', fashion: 'masculine' };
+  const CITIES = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '수원', '제주'];
+  const DRESS_LABELS = { plain: '안꾸', soft: '꾸안꾸', dressed: '꾸꾸' };
+  const FASHION_LABELS = { masculine: '남성 스타일', feminine: '여성 스타일', unisex: '유니섹스' };
+  const SKY_LABELS = {
+    partlycloudy_day: '구름 조금', partlycloudy_night: '구름 조금', cloudy: '흐림',
+    fair_day: '맑음', fair_night: '맑음', clearsky_day: '맑음', clearsky_night: '맑음',
+    lightrain: '약한 비', rain: '비', snow: '눈'
+  };
+
+  const SETTINGS_KEY = 'outfit-settings-v1';
+  const HISTORY_KEY = 'outfit-history-v1';
+  const RECOMMEND_API = '/api/recommend';
+
+  const state = { ...loadSettings(), currentStep: 1 };
+  let weather = null;
+  let candidates = [];
+  let loading = false;
+  let settingsEdited = false;
+  let historyEdited = false;
+
+  const activityInput = document.getElementById('activity');
+  const activityValue = document.getElementById('activity-value');
+  const confirmCity = document.getElementById('confirm-city');
+  const confirmActivity = document.getElementById('confirm-activity');
+  const confirmDress = document.getElementById('confirm-dress');
+  const confirmFashion = document.getElementById('confirm-fashion');
+  const getRecButton = document.getElementById('get-recommendation');
+  const resultSection = document.getElementById('result-section');
+  const candidateList = document.getElementById('candidate-list');
+  const candidatesNote = document.getElementById('candidates-note');
+  const editBtn = document.getElementById('edit-conditions');
+  const tempEl = document.getElementById('temp');
+  const apparentEl = document.getElementById('apparent');
+  const windEl = document.getElementById('wind');
+  const precipEl = document.getElementById('precip');
+  const skyEl = document.getElementById('sky');
+  const rainList = document.getElementById('rain-list');
+  const rainEmpty = document.getElementById('rain-empty');
+  const flagsEl = document.getElementById('flags');
+  const weatherCity = document.getElementById('weather-city');
+  const progressSteps = document.querySelectorAll('.step');
+
+  // ── 21st.dev Select 컴포넌트 상태·DOM ────────────────────────────────
+  const selectCards = {
+    city:    document.getElementById('select-city'),
+    dress:   document.getElementById('select-dress'),
+    fashion: document.getElementById('select-fashion'),
+  };
+  const selectTriggers = {
+    city:    selectCards.city.querySelector('.select-trigger'),
+    dress:   selectCards.dress.querySelector('.select-trigger'),
+    fashion: selectCards.fashion.querySelector('.select-trigger'),
+  };
+  const selectLabels = {
+    city:    document.getElementById('select-city-label'),
+    dress:   document.getElementById('select-dress-label'),
+    fashion: document.getElementById('select-fashion-label'),
+  };
+  const selectDescs = {
+    dress:   document.getElementById('select-dress-desc'),
+  };
+  const selectDropdowns = {
+    city:    selectCards.city.querySelector('.select-dropdown'),
+    dress:   selectCards.dress.querySelector('.select-dropdown'),
+    fashion: selectCards.fashion.querySelector('.select-dropdown'),
+  };
+  const selectLists = {
+    city:    selectCards.city.querySelector('.select-list'),
+    dress:   selectCards.dress.querySelector('.select-list'),
+    fashion: selectCards.fashion.querySelector('.select-list'),
+  };
+
+  // ── 단계 이동 ────────────────────────────────────────────────────────
+  function showStep(step) {
+    state.currentStep = step;
+    if (step !== 5) {
+      resultSection.hidden = true;
+      recommendationStatus.textContent = '';
+      getRecButton.textContent = '추천받기';
+    }
+    document.querySelectorAll('.stage').forEach(el => el.classList.remove('active'));
+    document.getElementById('stage-' + step).classList.add('active');
+    progressSteps.forEach(el => {
+      const s = Number(el.dataset.step);
+      el.classList.remove('done', 'current', 'upcoming');
+      if (s < step) el.classList.add('done');
+      else if (s === step) el.classList.add('current');
+      else el.classList.add('upcoming');
+    });
+    if (step === 5) updateConfirmSummary();
+  }
+
+  function updateConfirmSummary() {
+    confirmCity.textContent = state.city;
+    confirmActivity.textContent = state.activity + '점';
+    confirmDress.textContent = DRESS_LABELS[state.dress] || state.dress;
+    confirmFashion.textContent = FASHION_LABELS[state.fashion] || state.fashion;
+  }
+
+  // ── 이벤트: 단계 이동 ────────────────────────────────────────────────
+  document.querySelectorAll('[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = Number(btn.dataset.next);
+      if (next > state.currentStep) showStep(next);
+    });
+  });
+  document.querySelectorAll('[data-prev]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.currentStep > 1) showStep(state.currentStep - 1);
+    });
+  });
+
+  // ── 이벤트: 입력 ─────────────────────────────────────────────────────
+  activityInput.addEventListener('input', () => {
+    state.activity = activityInput.value;
+    activityValue.textContent = state.activity + '점';
+  });
+
+  activityInput.addEventListener('change', saveSettings);
+
+  // ── 21st.dev Select 동작 ──────────────────────────────────────────────
+  // 각 Select: 열기/닫기, 아이템 선택, 외부 클릭 닫기, 초기 선택 동기화
+
+  function openSelect(key) {
+    const card = selectCards[key];
+    const trigger = selectTriggers[key];
+    const dropdown = selectDropdowns[key];
+    if (!card || !trigger || !dropdown) return;
+    // 다른 Select 닫힘
+    Object.keys(selectCards).forEach(k => {
+      if (k !== key) closeSelect(k);
+    });
+    trigger.classList.add('open');
+    trigger.setAttribute('aria-expanded', 'true');
+    dropdown.hidden = false;
+  }
+
+  function closeSelect(key) {
+    const trigger = selectTriggers[key];
+    const dropdown = selectDropdowns[key];
+    if (!trigger || !dropdown) return;
+    trigger.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+    dropdown.hidden = true;
+  }
+
+  function selectItem(key, value) {
+    const list = selectLists[key];
+    const items = list.querySelectorAll('.select-item');
+    const selectedItem = list.querySelector(`.select-item[data-value="${value}"]`);
+    if (!selectedItem) return;
+
+    // 목록 내 선택 표시
+    items.forEach(item => item.classList.remove('selected'));
+    selectedItem.classList.add('selected');
+
+    // 트리거 라벨·설명 갱신
+    const labelEl = selectLabels[key];
+    const descEl = selectDescs[key];
+    if (labelEl) labelEl.textContent = selectedItem.querySelector('.select-item-label')?.textContent || value;
+
+    // 설명 있는 Select(꾸밈 정도)만 설명 표시
+    if (descEl && selectedItem.querySelector('.select-item-description')) {
+      descEl.textContent = selectedItem.querySelector('.select-item-description').textContent;
+    } else if (descEl) {
+      descEl.textContent = '';
+    }
+
+    // state 갱신
+    if (key === 'city')      state.city = value;
+    if (key === 'dress')     state.dress = value;
+    if (key === 'fashion')   state.fashion = value;
+
+    saveSettings();
+    closeSelect(key);
+  }
+
+  // 트리거 클릭 → 열기 (이미 열려 있으면 닫기)
+  Object.keys(selectTriggers).forEach(key => {
+    const trigger = selectTriggers[key];
+    if (!trigger) return;
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const dropdown = selectDropdowns[key];
+      if (dropdown && !dropdown.hidden) {
+        closeSelect(key);
+      } else {
+        openSelect(key);
+      }
+    });
+    // 키보드 Enter/Space로도 열기
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const dropdown = selectDropdowns[key];
+        if (dropdown && !dropdown.hidden) {
+          closeSelect(key);
+        } else {
+          openSelect(key);
+        }
+      }
+    });
+  });
+
+  // 아이템 클릭 → 선택
+  Object.keys(selectLists).forEach(key => {
+    const list = selectLists[key];
+    if (!list) return;
+    list.addEventListener('click', (e) => {
+      const item = e.target.closest('.select-item');
+      if (!item) return;
+      selectItem(key, item.dataset.value);
+    });
+  });
+
+  // 닫기 버튼 클릭
+  document.querySelectorAll('.select-close').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      // 어떤 Select의 닫기 버튼인지 찾기
+      const dropdown = e.target.closest('.select-dropdown');
+      if (!dropdown) return;
+      const card = dropdown.closest('.select-card');
+      if (!card) return;
+      const key = Object.keys(selectCards).find(k => selectCards[k] === card);
+      if (key) closeSelect(key);
+    });
+  });
+
+  // 드롭다운 밖 클릭 → 모두 닫기
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.select-card')) {
+      Object.keys(selectCards).forEach(closeSelect);
+    }
+  });
+
+  // Escape 키 → 모두 닫기
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      Object.keys(selectCards).forEach(closeSelect);
+    }
+  });
+
+  // ── 초기 선택값 동기화 (저장된 설정 / 기본값과 일치시키기) ──────────
+  function syncSelectUI() {
+    // 도시
+    const cityItem = selectLists.city?.querySelector(`.select-item[data-value="${state.city}"]`);
+    if (cityItem) {
+      selectLists.city.querySelectorAll('.select-item').forEach(i => i.classList.remove('selected'));
+      cityItem.classList.add('selected');
+      if (selectLabels.city) selectLabels.city.textContent = cityItem.querySelector('.select-item-label')?.textContent || state.city;
+    }
+    // 꾸밈 정도
+    const dressItem = selectLists.dress?.querySelector(`.select-item[data-value="${state.dress}"]`);
+    if (dressItem) {
+      selectLists.dress.querySelectorAll('.select-item').forEach(i => i.classList.remove('selected'));
+      dressItem.classList.add('selected');
+      if (selectLabels.dress) selectLabels.dress.textContent = dressItem.querySelector('.select-item-label')?.textContent || state.dress;
+      if (selectDescs.dress && dressItem.querySelector('.select-item-description'))
+        selectDescs.dress.textContent = dressItem.querySelector('.select-item-description').textContent;
+    }
+    // 패션 스타일
+    const fashionItem = selectLists.fashion?.querySelector(`.select-item[data-value="${state.fashion}"]`);
+    if (fashionItem) {
+      selectLists.fashion.querySelectorAll('.select-item').forEach(i => i.classList.remove('selected'));
+      fashionItem.classList.add('selected');
+      if (selectLabels.fashion) selectLabels.fashion.textContent = fashionItem.querySelector('.select-item-label')?.textContent || state.fashion;
+    }
+  }
+
+  const recommendationStatus = document.getElementById('recommendation-status');
+  const previousButton = document.querySelector('#stage-5 [data-prev]');
+  const coverageEl = document.getElementById('coverage');
+  const weatherTime = document.getElementById('weather-time');
+  const historyList = document.getElementById('history-list');
+  const notifBody = document.getElementById('notif-body');
+  const notificationTitle = document.getElementById('notification-title');
+  const pushTitle = document.getElementById('notif-title');
+  const pushCard = document.getElementById('push-card');
+  const pushStatus = document.getElementById('notif-status');
+  const alertStatus = document.getElementById('alert-status');
+  const notificationPreview = document.getElementById('notification-preview');
+
+  function formatTime(iso) {
+    if (!iso) return '시간 정보 없음';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '시간 정보 없음';
+    const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    const hour = parts.find(p => p.type === 'hour')?.value || '';
+    const minute = parts.find(p => p.type === 'minute')?.value || '';
+    return hour + ':' + minute;
+  }
+  function formatDateTime(iso) {
+    if (!iso) return '날짜 정보 없음';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '날짜 정보 없음';
+    const parts = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
+    const year = parts.find(p => p.type === 'year')?.value || '';
+    const month = parts.find(p => p.type === 'month')?.value || '';
+    const day = parts.find(p => p.type === 'day')?.value || '';
+    const hour = parts.find(p => p.type === 'hour')?.value || '';
+    const minute = parts.find(p => p.type === 'minute')?.value || '';
+    return `${year}. ${month}. ${day}. ${hour}:${minute}`;
+  }
+
+  function amountText(p) {
+    if (p?.status === 'boundary') return '경계 구간 강수량 분리 불가';
+    return p?.amount_mm == null ? '강수량 정보 없음' : p.amount_mm.toFixed(1) + 'mm';
+  }
+  function rangeText(range) {
+    return formatDateTime(range.start_utc) + '–' + formatDateTime(range.end_utc);
+  }
+  function renderWeather() {
+    if (!weather) return;
+    weatherCity.textContent = state.city + ' 날씨';
+    const {normalized, recommended} = weather.coverage;
+    const message = ['확보 ' + rangeText(normalized.actual), '추천 ' + rangeText(recommended.actual) + ' (KST)'];
+    if (!normalized.complete) message.push('24시간 정규화 자료 부족');
+    if (!recommended.complete) message.push('16시간 중 확보된 예보만 반영');
+    if (weather.time) message.push('현재값 기준 ' + formatDateTime(weather.time));
+    if (normalized.gaps.length) message.push('예보 미확보 · 불확실 ' + normalized.gaps.map(rangeText).join(', '));
+    coverageEl.textContent = message.join(' · ');
+    weatherTime.textContent = '추천 생성 ' + formatTime(weather.generation_time) + ' KST · ' + state.city;
+    tempEl.textContent = weather.temperature != null ? weather.temperature.toFixed(1) : '—';
+    apparentEl.textContent = weather.apparent_temperature != null ? weather.apparent_temperature.toFixed(1) : '—';
+    windEl.textContent = weather.windSpeed != null ? `${weather.windSpeed.toFixed(1)} m/s` : '—';
+    precipEl.textContent = amountText(weather.rain.provided_1h);
+    skyEl.textContent = weather.symbol ? (SKY_LABELS[weather.symbol] || weather.symbol) : '—';
+
+    rainList.replaceChildren();
+    const periods = (weather.rain && weather.rain.periods) ? weather.rain.periods : [];
+    if (!periods.length) {
+      rainEmpty.textContent = weather.rain.uncertain ? '강수량 정보가 부족해요.' : '확보한 추천 구간에 비나 눈 예보가 없어요.';
+      rainEmpty.hidden = false;
+    } else {
+      rainEmpty.hidden = true;
+      periods.forEach((period) => {
+        const li = document.createElement('li');
+        const time = document.createElement('span');
+        time.className = 'rain-time';
+        time.textContent = `${formatDateTime(period.start_utc)}–${formatDateTime(period.end_utc)}`;
+        const amount = document.createElement('span');
+        amount.className = 'rain-amount';
+        amount.textContent = amountText(period);
+        const symbol = document.createElement('span');
+        symbol.className = 'rain-symbol';
+        symbol.textContent = period.symbol_code ? (SKY_LABELS[period.symbol_code] || period.symbol_code) : '비/눈';
+        li.append(time, amount, symbol);
+        rainList.appendChild(li);
+      });
+    }
+
+    const flags = [];
+    if (weather.rain && weather.rainSoon) flags.push({ text: '비/눈 예보', cls: 'warn' });
+    const {low, maxWind, spread} = weather.summary;
+    if (spread >= 10) flags.push({ text: '기온 차이 ' + spread + '℃', cls: 'warn' });
+    if (maxWind >= 8) flags.push({ text: '바람 8.0m/s 이상', cls: 'warn' });
+    if (low != null && low <= 1) flags.push({ text: '1도 이하', cls: 'warn' });
+    else if (low != null && low <= 5) flags.push({ text: '5도 이하', cls: 'warn' });
+    if (!flags.length && recommended.complete && !weather.rain.uncertain && low != null && maxWind != null) flags.push({ text: '무난한 날씨예요', cls: 'info' });
+    flagsEl.replaceChildren(...flags.map((flag) => {
+      const span = document.createElement('span');
+      span.className = `flag ${flag.cls}`;
+      span.textContent = flag.text;
+      return span;
+    }));
+  }
+
+  function renderCandidates() {
+    candidateList.replaceChildren();
+    if (!candidates.length) return;
+    candidates.forEach((candidate, index) => {
+      const card = document.createElement('article');
+      card.className = 'candidate';
+      const top = document.createElement('div');
+      top.className = 'candidate-top';
+      const num = document.createElement('span');
+      num.className = 'candidate-index';
+      num.textContent = String(index + 1);
+      const title = document.createElement('h3');
+      title.textContent = candidate.name;
+      top.append(num, title);
+
+      const label = document.createElement('p');
+      label.className = 'candidate-label';
+      label.textContent = `${FASHION_LABELS[state.fashion] || state.fashion} · ${DRESS_LABELS[state.dress] || state.dress} · 활동 ${state.activity}점`;
+
+      const items = document.createElement('ul');
+      items.className = 'item-list';
+      (candidate.items || []).forEach((item) => {
+        const li = document.createElement('li');
+        if (item === '우산' || item === '목도리' || item === '모자') li.classList.add('essential');
+        li.textContent = item;
+        items.appendChild(li);
+      });
+
+      const reasons = document.createElement('ul');
+      reasons.className = 'reason-list';
+      (candidate.reasons || []).forEach((reason) => {
+        const li = document.createElement('li');
+        li.textContent = reason;
+        reasons.appendChild(li);
+      });
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'select';
+      button.textContent = '이 옷차림으로 고르기';
+      button.addEventListener('click', () => selectOption(candidate));
+
+      card.append(top, label, items, reasons, button);
+      candidateList.appendChild(card);
+    });
+    const time = weather ? formatTime(weather.generation_time) : '—';
+    candidatesNote.textContent = `${state.city} · ${time} 기준 · ${candidates.length}벌`;
+    if (candidates.length < 3) candidatesNote.textContent += " · 조건에 맞는 서로 다른 조합만 표시했어요.";
+  }
+
+  function selectOption(candidate) {
+    if (!weather || loading || resultSection.hidden || !candidates.includes(candidate)) return;
+    storeChoice(candidate, weather, state);
+    candidateList.querySelectorAll('.select').forEach(button => {
+      const selected = button.closest('.candidate') === candidateList.children[candidates.indexOf(candidate)];
+      button.textContent = selected ? '선택했어요' : '이 옷차림으로 고르기';
+      button.disabled = selected;
+    });
+  }
+  function storeChoice(candidate,weather,settings) {
+    const record = {
+      id:crypto.randomUUID(),
+      date: new Date().toISOString(),
+      city: settings.city,
+      activity: Number(settings.activity),
+      style: settings.dress,
+      fashionStyle: settings.fashion,
+      option: {
+        name: candidate.name,
+        items: [...(candidate.items || [])],
+        reasons: [...(candidate.reasons || [])]
+      },
+      weather: {
+        temperature_c: weather.temperature != null ? weather.temperature : null,
+        wind_speed_m_s: weather.windSpeed != null ? weather.windSpeed : null,
+        precipitation_mm: weather.precipitation != null ? weather.precipitation : null,
+        rain_periods: (weather.rain && weather.rain.periods ? weather.rain.periods : []).map((p) => ({
+          start: p.start_local,
+          end: p.end_local,
+          amount_mm: p.amount_mm,
+          symbols: p.symbol_code ? [p.symbol_code] : []
+        }))
+      }
+    };
+    const records = loadHistory();
+    records.unshift(record);
+    historyEdited = true;
+    saveHistory(records);
+    enqueue("choose",{id:record.id,record});
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const records = loadHistory();
+    historyList.replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = '아직 고른 기록이 없어요. 후보 카드에서 ‘이 옷차림으로 고르기’를 눌러 보세요.';
+      historyList.appendChild(empty);
+      return;
+    }
+    records.forEach((record) => {
+      const article = document.createElement('article');
+      article.className = 'history-item';
+      const top = document.createElement('div');
+      top.className = 'history-top';
+      const date = document.createElement('span');
+      date.className = 'history-date';
+      date.textContent = formatDateTime(record.date);
+      const city = document.createElement('span');
+      city.className = 'history-city';
+      city.textContent = `${record.city} · 활동 ${record.activity}점 · ${DRESS_LABELS[record.style] || record.style} · ${FASHION_LABELS[record.fashionStyle] || record.fashionStyle}`;
+      top.append(date, city);
+      const title = document.createElement('h3');
+      title.textContent = record.option.name;
+      const items = document.createElement('p');
+      items.className = 'history-items';
+      items.textContent = record.option.items.join(' · ');
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = '추천 이유 보기';
+      const reasons = document.createElement('ul');
+      reasons.className = 'reason-list';
+      record.option.reasons.forEach((reason) => {
+        const li = document.createElement('li');
+        li.textContent = reason;
+        reasons.appendChild(li);
+      });
+      details.append(summary, reasons);
+      article.append(top, title, items, details);
+      historyList.appendChild(article);
+    });
+  }
+
+  function renderNotification(result, test = false) {
+    const items = result.options[0].items;
+    pushTitle.textContent = test ? 'nalssi · 테스트 추천' : 'nalssi · 오늘의 옷차림';
+    notifBody.textContent = [result.city, ...items].join(' · ');
+    pushCard.hidden = false;
+  }
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return { ...DEFAULTS };
+      const parsed = JSON.parse(raw);
+      const next = { ...DEFAULTS };
+      if (CITIES.includes(parsed.city)) next.city = parsed.city;
+      if (['1', '2', '3', '4', '5'].includes(String(parsed.activity))) next.activity = String(parsed.activity);
+      if (['plain', 'soft', 'dressed'].includes(parsed.dress)) next.dress = parsed.dress;
+      if (['masculine', 'feminine', 'unisex'].includes(parsed.fashion)) next.fashion = parsed.fashion;
+      return next;
+    } catch { return { ...DEFAULTS }; }
+  }
+
+  function saveSettings() {
+    settingsEdited = true;
+    const { city, activity, dress, fashion } = state;
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ city, activity, dress, fashion }));
+    } catch {
+      status.textContent = '이 기기에 설정을 저장하지 못했어요.';
+    }
+    enqueue('settings', { city, activity: Number(activity), style: dress, fashion_style: fashion });
+    scheduleNotificationRefresh();
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((r) => r && r.date && r.option && Array.isArray(r.option.items)).sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
+    } catch { return []; }
+  }
+
+  function saveHistory(records) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(records.slice(0, 3)));
+    } catch {
+      historyList.innerHTML = '<p class="empty">기록을 저장하지 못했어요. 이 브라우저에서 저장이 막혀 있을 수 있어요.</p>';
+    }
+  }
+
+  let pendingWrite=Promise.resolve(), vapid;
+  const status=document.getElementById('sync');
+  async function action(op,payload={}) {
+    const response=await fetch('/api/action?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw Object.assign(Error(data.error||'서버 연결 실패'),{status:response.status});
+    return data;
+  }
+  function enqueue(op,payload){
+    pendingWrite=pendingWrite.then(ensureSession).then(()=>action(op,payload)).then(()=>{status.textContent='서버에 저장했어요.'}).catch(e=>{status.textContent=localPreview?'선택은 이 브라우저에 저장돼요.':'이 기기에만 저장됐어요. '+e.message});
+  }
+  let sessionRequest;
+  function ensureSession() {
+    sessionRequest ??= action('session').catch(error => {
+      sessionRequest = null;
+      throw error;
+    });
+    return sessionRequest;
+  }
+  async function openApp(){
+    await ensureSession();
+    const data=await action('state');
+    vapid=data.vapid;
+    const s=data.settings;
+    if (!historyEdited) {
+      const remoteHistory = Array.isArray(data.history) ? data.history : [];
+      const records = new Map([...remoteHistory, ...loadHistory()].map(record => [record.id, record]));
+      saveHistory([...records.values()].sort((a, b) => new Date(b.date) - new Date(a.date)));
+    }
+    if(data.daily){
+      const panel=document.getElementById('daily'), d=data.daily, saved=d.settings||s;
+      panel.textContent='오늘 아침 추천 · '+d.city+' · '+formatTime(d.forecast.generation_time)+' KST';
+      for(const option of d.options){
+        const line=document.createElement('p'), button=document.createElement('button');
+        line.textContent=option.items.join(' · ')+' ';button.textContent='이 옷차림 선택';
+        button.onclick=()=>storeChoice(option,d.forecast,{city:d.city,activity:saved.activity,dress:saved.style,fashion:saved.fashion_style});
+        line.append(button);panel.append(line);
+      }
+    }
+    renderHistory();
+    if (s && !settingsEdited) {
+      Object.assign(state, { city: s.city, activity: String(s.activity), dress: s.style, fashion: s.fashion_style });
+      updateSettingsUI();
+      scheduleNotificationRefresh();
+    } else if (!s && !settingsEdited && !localPreview) {
+      saveSettings();
+    }
+  }
+
+  const localPreview = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const installButton = document.getElementById('enable-push');
+  const installGuide = document.getElementById('install-guide');
+  const subscribeButton = document.getElementById('subscribe-push');
+  const previewButton = document.getElementById('show-notification');
+  const testButton = document.getElementById('demo-push');
+  let notificationController;
+  let notificationRefreshTimer;
+
+  function scheduleNotificationRefresh() {
+    if (previewButton.getAttribute('aria-expanded') !== 'true') return;
+
+    clearTimeout(notificationRefreshTimer);
+    notificationController?.abort();
+    notificationController = null;
+    pushCard.hidden = true;
+    pushStatus.textContent = '바뀐 조건으로 옷차림을 추천받는 중이에요.';
+    notificationRefreshTimer = setTimeout(() => openNotification(), 300);
+  }
+
+  function setPanel(button, panel, open) {
+    button.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+
+  installButton.addEventListener('click', () => {
+    setPanel(installButton, installGuide, installGuide.hidden);
+  });
+
+  subscribeButton.addEventListener('click', async () => {
+    if (localPreview) {
+      alertStatus.textContent = '미리보기에서는 홈 화면 추가 안내를 확인할 수 있어요. 알림 허용은 서비스 앱에서 진행해 주세요.';
+      return;
+    }
+
+    subscribeButton.disabled = true;
+    try {
+      if (!('PushManager' in window)) throw Error('홈 화면에 추가한 앱에서 열어 주세요.');
+      if (await Notification.requestPermission() !== 'granted') throw Error('기기 설정에서 알림을 허용해 주세요.');
+      await appReady;
+      if (!vapid) throw Error('알림 서버에 연결하지 못했어요.');
+      if (!serviceWorker || !await serviceWorker) throw Error('이 기기에서 알림을 연결할 수 없어요.');
+      const registration = await navigator.serviceWorker.ready;
+      const key = Uint8Array.from(atob(vapid.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      const subscription = await registration.pushManager.getSubscription()
+        || await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      await action('subscribe', subscription.toJSON());
+      alertStatus.textContent = '이 기기의 알림을 연결했어요.';
+    } catch (error) {
+      alertStatus.textContent = error.message;
+    } finally {
+      subscribeButton.disabled = false;
+    }
+  });
+
+  async function requestRecommendation(signal) {
+    const { city, activity, dress, fashion } = state;
+    await ensureSession();
+    const response = await fetch(RECOMMEND_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city, activity: Number(activity), style: dress, fashion_style: fashion }),
+      signal
+    });
+    const data = await response.json();
+    if (!response.ok || data?.error || !data?.forecast || !Array.isArray(data.options) ||
+        !data.options.length || data.options.length > 3) {
+      throw Error(data?.error || '날씨 정보를 불러오지 못했어요. 다시 시도해 주세요.');
+    }
+    return { ...data, city };
+  }
+
+  async function openNotification(test = false) {
+    clearTimeout(notificationRefreshTimer);
+    notificationController?.abort();
+    const controller = new AbortController();
+    notificationController = controller;
+    notificationTitle.textContent = test ? '테스트 추천' : '아침 알림 미리보기';
+    setPanel(previewButton, notificationPreview, !test);
+    notificationPreview.hidden = false;
+    pushCard.hidden = true;
+    pushStatus.textContent = test && !localPreview ? '테스트 알림을 보내는 중이에요.' : '옷차림을 추천받는 중이에요.';
+    const timeout = setTimeout(() => controller.abort(), 15000);
+
+    try {
+      if (test && !localPreview) {
+        saveSettings();
+        await pendingWrite;
+        await ensureSession();
+        const result = await action('test');
+        if (notificationController !== controller) return;
+        if (result.result) renderNotification(result.result, true);
+        pushStatus.textContent = result.skipped ? '오늘 테스트 알림이 이미 접수됐어요.'
+          : !result.devices ? '먼저 이 기기에서 알림을 허용해 주세요.'
+          : result.failed ? '전송에 실패했어요. 잠시 후 다시 시도해 주세요.'
+          : result.sent ? '테스트 알림을 보냈어요. 기기의 알림을 확인해 주세요.'
+          : '테스트 알림이 이미 접수됐어요.';
+      } else {
+        const result = await requestRecommendation(controller.signal);
+        if (notificationController !== controller) return;
+        renderNotification(result, test);
+        pushStatus.textContent = test ? '테스트 알림 예시예요. 실제 기기에는 전송되지 않아요.' : '';
+      }
+    } catch (error) {
+      if (notificationController !== controller) return;
+      pushCard.hidden = true;
+      pushStatus.textContent = error.name === 'AbortError'
+        ? '추천을 가져오는 데 시간이 오래 걸려요. 다시 시도해 주세요.'
+        : error.message;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  previewButton.addEventListener('click', () => {
+    if (previewButton.getAttribute('aria-expanded') === 'true') {
+      clearTimeout(notificationRefreshTimer);
+      notificationController?.abort();
+      notificationController = null;
+      setPanel(previewButton, notificationPreview, false);
+      return;
+    }
+    openNotification();
+  });
+  testButton.addEventListener('click', () => openNotification(true));
+
+  function setRecommendationLoading(value) {
+    loading = value;
+    getRecButton.disabled = value;
+    previousButton.disabled = value;
+    getRecButton.textContent = value ? '추천받는 중…' : '추천받기';
+  }
+
+  getRecButton.addEventListener('click', async () => {
+    if (loading) return;
+    settingsEdited = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    resultSection.hidden = true;
+    setRecommendationLoading(true);
+    recommendationStatus.textContent = '날씨 정보를 가져오는 중이에요.';
+
+    try {
+      const data = await requestRecommendation(controller.signal);
+      weather = data.forecast;
+      candidates = data.options;
+      renderWeather();
+      renderCandidates();
+      recommendationStatus.textContent = '';
+      resultSection.hidden = false;
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (error) {
+      recommendationStatus.textContent = error.name === 'AbortError'
+        ? '날씨 정보를 가져오는 데 시간이 오래 걸리고 있어요. 다시 시도해 주세요.'
+        : error.message || '날씨 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    } finally {
+      clearTimeout(timeout);
+      setRecommendationLoading(false);
+      if (recommendationStatus.textContent) getRecButton.textContent = '다시 불러오기';
+    }
+  });
+
+  editBtn.addEventListener('click', () => {
+    showStep(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function updateSettingsUI() {
+    activityInput.value = state.activity;
+    activityValue.textContent = state.activity + '점';
+    syncSelectUI();
+    updateConfirmSummary();
+  }
+
+  updateSettingsUI();
+  showStep(1);
+  renderHistory();
+  const appReady = openApp().catch(error => {
+    status.textContent = error.message + ' · 새로고침해 주세요.';
+  });
+  const serviceWorker = 'serviceWorker' in navigator
+    ? navigator.serviceWorker.register('/sw.js').catch(() => null)
+    : null;
+</script>
+</body>
+</html>

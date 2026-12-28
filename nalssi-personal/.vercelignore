@@ -1,0 +1,8 @@
+node_modules
+.private
+sql
+test
+*.log
+
+.env*
+.vercel
