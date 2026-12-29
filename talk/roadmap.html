@@ -2,31 +2,43 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1920,height=1080">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>복장 추천 개선 로드맵</title>
 <style>
+  /* ── Pretendard (참조 이미지 서체) ── */
+  @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
+
+  :root {
+    --paper: #f4f1ea;
+    --card: #fbf9f4;
+    --ink: #211f1b;
+    --muted: #6e675b;
+    --line: #dcd5c6;
+    --accent: #9a5b3c;
+    --darker: #3a362e;
+  }
+
   body {
     margin: 0;
-    background: #f4f1ea;
-    color: #211f1b;
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     font-size: 24px;
-    line-height: 1.4;
+    line-height: 1.45;
     word-break: keep-all;
     line-break: strict;
   }
 
   .slide {
-    width: 1920px;
-    height: 1080px;
-    overflow: hidden;
+    min-height: 100vh;
+    overflow: visible;
   }
 
   .wrap {
     width: 1560px;
-    height: 100%;
     margin: 0 auto;
     padding: 96px 180px 80px;
     display: flex;
@@ -35,20 +47,17 @@
   }
 
   /* ── 제목 ── */
-  .title-block {
-    margin: 0;
-  }
   .page-title {
     font-size: 52px;
     font-weight: 800;
     letter-spacing: -0.025em;
     margin: 0 0 10px;
-    color: #211f1b;
+    color: var(--ink);
   }
   .page-rule {
     width: 96px;
     height: 4px;
-    background: #9a5b3c;
+    background: var(--accent);
     border-radius: 2px;
     margin: 0 0 10px;
   }
@@ -57,11 +66,11 @@
   .eval-head {
     font-size: 24px;
     font-weight: 700;
-    color: #6e675b;
+    color: var(--muted);
     letter-spacing: 0.02em;
     margin: 4px 0 12px;
     padding-bottom: 6px;
-    border-bottom: 2px solid #9a5b3c;
+    border-bottom: 2px solid var(--accent);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -70,13 +79,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
-    background: #9a5b3c;
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
     color: #fff;
     border-radius: 50%;
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 800;
+    line-height: 1;
   }
   .eval-list {
     display: flex;
@@ -89,19 +99,26 @@
     flex: 1 1 0;
     margin: 0;
     padding: 0;
-    color: #211f1b;
   }
   .eval-item dt {
     font-size: 24px;
     font-weight: 700;
-    color: #9a5b3c;
+    color: var(--accent);
     margin: 0 0 8px;
   }
   .eval-item dd {
     font-size: 24px;
     line-height: 1.45;
     margin: 0;
-    color: #3a362e;
+    color: var(--darker);
+  }
+  .eval-item code {
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--accent);
+    background: transparent;
+    padding: 0;
   }
 
   /* ── 로드맵 3열 ── */
@@ -114,11 +131,11 @@
   .roadmap-head {
     font-size: 24px;
     font-weight: 700;
-    color: #6e675b;
+    color: var(--muted);
     letter-spacing: 0.02em;
     margin: 0 0 12px;
     padding-bottom: 6px;
-    border-bottom: 2px solid #9a5b3c;
+    border-bottom: 2px solid var(--accent);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -127,73 +144,138 @@
   .roadmap-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
     gap: 24px;
     flex: 1 1 auto;
   }
 
+  /* ── 카드 (subgrid) ── */
   .card {
-    background: #fbf9f4;
-    border: 1px solid #dcd5c6;
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 16px;
-    padding: 0 0 20px;
-    display: flex;
-    flex-direction: column;
+    padding: 0 0 24px;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 4;
+    align-items: start;
+    min-width: 0;
   }
   .card:first-child { border-top-left-radius: 20px; }
   .card:last-child  { border-top-right-radius: 20px; }
 
+  /* 행 1 — 시점 제목 (왼쪽 기준선 정렬, 라벨과 밀착) */
   .card-time {
+    grid-row: 1;
     font-size: 34px;
     font-weight: 800;
-    color: #9a5b3c;
-    margin: 0 28px 0;
-    padding: 28px 0 6px;
+    color: var(--accent);
+    margin: 0;
+    padding: 18px 28px 4px;
     letter-spacing: -0.015em;
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+
+  /* 행 2 — 소제목 */
+  .card-label-row {
+    grid-row: 2;
+    height: auto;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
   }
   .card-label {
     font-size: 24px;
     font-weight: 700;
-    color: #6e675b;
-    margin: 0 28px 16px;
+    color: var(--muted);
+    margin: 0;
     padding-bottom: 12px;
-    border-bottom: 1px dashed #dcd5c6;
+    border-bottom: 1px dashed var(--line);
+    line-height: 1.35;
+    word-break: keep-all;
   }
 
+  /* 행 3 — 할 일 (가장 긴 콘텐츠 높이로 공유, 위쪽 정렬) */
+  .card-task-area {
+    grid-row: 3;
+    min-height: 100px;
+    padding: 16px 28px 0;
+  }
   .card-task {
     font-size: 24px;
     font-weight: 700;
-    color: #211f1b;
+    color: var(--ink);
     margin: 0;
-    padding: 16px 28px 0;
     line-height: 1.4;
+    word-break: keep-all;
+  }
+
+  /* 행 4 — 달라지는 점 (구분선·시작 위치 공유) */
+  .card-change-area {
+    grid-row: 4;
+    padding: 16px 28px 0;
   }
   .card-change {
     font-size: 24px;
-    color: #3a362e;
-    margin: 8px 0 0;
-    padding: 14px 28px 0;
+    font-weight: 400;
+    color: var(--darker);
+    margin: 0;
     line-height: 1.4;
-    border-top: 1px solid #dcd5c6;
+    word-break: keep-all;
   }
   .card-change::before {
     content: "달라지는 점 ";
-    color: #9a5b3c;
+    color: var(--accent);
     font-weight: 700;
   }
 
-  /* ── 세로 정렬 보조 ── */
-  .align-rows {
-    display: contents;
+  /* ── 모바일 (≤767px): 3열→1열, subgrid 해제, 개별 높이 ── */
+  @media (max-width: 767px) {
+    .roadmap-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      gap: 20px;
+    }
+    .card {
+      grid-template-rows: auto;
+      grid-row: auto;
+      align-items: stretch;
+      padding: 0 0 20px;
+    }
+    .card-time {
+      grid-row: auto;
+      padding: 22px 20px 6px;
+      font-size: 28px;
+    }
+    .card-label-row {
+      grid-row: auto;
+      min-height: 0;
+      padding: 0 20px;
+    }
+    .card-label {
+      padding-bottom: 10px;
+    }
+    .card-task-area {
+      grid-row: auto;
+      min-height: 0;
+      padding: 14px 20px 0;
+    }
+    .card-change-area {
+      grid-row: auto;
+      padding: 14px 20px 0;
+    }
   }
 
+  /* ── 폭 축소 데스크톱 (≤1920px) ── */
   @media (max-width: 1920px) {
-    .slide { width: 100vw; height: 100vh; }
+    .slide { width: 100vw; }
     .wrap { width: 100%; padding: 60px 6vw 40px; gap: 24px; }
     .page-title { font-size: 36px; }
-    .roadmap-grid { gap: 16px; }
-    .card-time { font-size: 28px; padding: 20px 0 4px; }
-    .card-label { margin: 0 20px 12px; }
-    .card-task, .card-change { padding: 12px 20px 0; }
+    .card-time { padding: 16px 20px 4px; font-size: 28px; }
+    .card-label-row { padding: 0 20px; }
+    .card-task-area, .card-change-area { padding: 14px 20px 0; }
   }
 </style>
 </head>
@@ -233,23 +315,23 @@
 
         <section class="card">
           <h2 class="card-time">일주일 뒤</h2>
-          <p class="card-label">부족 예보 알림</p>
-          <p class="card-task">예보가 부족하거나 비어 있으면 추천 이유에 한 문장으로 알려요.</p>
-          <p class="card-change">긴 기온 설명을 읽지 않아도 추천에 사용한 예보 범위를 알 수 있어요.</p>
+          <div class="card-label-row"><p class="card-label">부족 예보 알림 · 추천 이유 간결화</p></div>
+          <div class="card-task-area"><p class="card-task">예보가 부족하거나 비어 있으면 추천 이유에 한 문장으로 알려주고, 기온 설명은 더 간결하고 직관적으로 고쳐요.</p></div>
+          <div class="card-change-area"><p class="card-change">긴 기온 설명을 읽지 않아도 추천에 사용한 예보 범위를 알 수 있어요.</p></div>
         </section>
 
         <section class="card">
           <h2 class="card-time">한 달 뒤</h2>
-          <p class="card-label">추천 후보 확대</p>
-          <p class="card-task">신발을 포함해 추천 후보의 구성을 다양화해요.</p>
-          <p class="card-change">신발까지 갖춘 서로 다른 옷차림 중에서 빠르게 고를 수 있어요.</p>
+          <div class="card-label-row"><p class="card-label">신발 포함 복장 추천 데이터 확대</p></div>
+          <div class="card-task-area"><p class="card-task">신발을 포함해 추천 후보의 구성을 다양화해요.</p></div>
+          <div class="card-change-area"><p class="card-change">신발까지 갖춘 서로 다른 옷차림 중에서 빠르게 고를 수 있어요.</p></div>
         </section>
 
         <section class="card">
           <h2 class="card-time">세 달 뒤</h2>
-          <p class="card-label">알림 연동 확인</p>
-          <p class="card-task">실제 아침 예약 실행부터 스마트폰 알림 수신까지 확인해요.</p>
-          <p class="card-change">앱을 열기 전에 알림에서 오늘의 옷차림을 볼 수 있어요.</p>
+          <div class="card-label-row"><p class="card-label">앱 안정성 확인</p></div>
+          <div class="card-task-area"><p class="card-task">score.html에서 평가 범위가 아니었던 항목들(스타일 변경 후 다음 추천 반영, 잘못된 입력의 HTTP 400 처리, 오류 후 재제출과 연속 변경 시 동작 등)도 검증해요.</p></div>
+          <div class="card-change-area"><p class="card-change">앱의 기능과 안정성을 모두 검증해요.</p></div>
         </section>
 
       </div>
