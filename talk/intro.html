@@ -32,6 +32,22 @@ th,td{padding:10px 12px;border-bottom:1px solid #d7cebf}thead{background:#ebe4d7
 .status-tag{display:inline-block;margin:0 .5em .12em 0;padding:.02em .48em;border-radius:.42em;color:#fff;font-weight:600;white-space:nowrap}
 .status-tag--done{background:#3c5a4c}
 .status-tag--pending{background:#9a5b3c}
+.scope{margin-top:44px;border-top:1px solid #d7cebf;container-type:inline-size}
+.scope h2{margin:0;padding:17px 0;font-size:inherit}
+.scope-grid{display:grid;gap:12px;align-items:start}
+.scope-item{min-width:0;border:1px solid #d7cebf;border-radius:12px;background:#fbf9f4;font-size:clamp(16px,1.7vw,20px);overflow-wrap:anywhere}
+.scope-item summary{display:flex;align-items:center;gap:12px;padding:12px 17px;min-height:44px;list-style:none;cursor:pointer;color:#3c5a4c;font-weight:700}
+.scope-item summary::-webkit-details-marker{display:none}
+.scope-item summary::before{content:"";display:block;flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.scope-item[open] summary::before{transform:rotate(45deg)}
+.scope-item p{margin:0;padding:0 17px 15px;color:#554b3f}
+@media(max-width:820px){.scope{margin-top:30px}}
+@container(min-width:620px){
+  .scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scope-item:nth-child(odd)[open]:has(+ .scope-item[open]),
+  .scope-item:nth-child(odd)[open] + .scope-item[open]{align-self:stretch}
+  .scope-item:last-child{grid-column:1/-1}
+}
 </style>
 <main><header><div><img class="brand-logo" src="../nalssi-personal/public/icon-192.png" width="48" height="48" alt="nalssi">
 <h1>아침 6시 전에 날씨 확인하고 옷 고르기</h1>
@@ -40,6 +56,33 @@ th,td{padding:10px 12px;border-bottom:1px solid #d7cebf}thead{background:#ebe4d7
 <section class="demo" aria-labelledby="demo-title"><h2 id="demo-title">휴대폰으로 바로 체험하기</h2>
 <img class="qr" src="data:image/png;base64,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" alt="nalssi 웹앱 접속용 QR 코드">
 <a class="app" href="https://nalssi-personal.vercel.app">nalssi 앱 열기 ↗</a></section></header>
+<section class="scope" aria-labelledby="nalssi-scope-title">
+  <h2 id="nalssi-scope-title">구현 범위 자세히 보기</h2>
+  <div class="scope-grid">
+    <details class="scope-item">
+      <summary>1. 추천 조건 설정</summary>
+      <p>국내 10개 도시 중 한 곳을 고르고, 활동량(1~5점), 꾸밈 정도(안꾸·꾸안꾸·꾸꾸), 선호 스타일(남성·여성·유니섹스)을 설정해요.</p>
+    </details>
+    <details class="scope-item">
+      <summary>2. 날씨 확인</summary>
+      <p>현재 기온·체감온도·바람·강수량과 비·눈이 예상되는 시간대와 양을 보여줘요. 예보는 생성 시점부터 24시간 범위로 정리하고, 옷차림 추천에는 앞으로 16시간의 날씨를 반영해요.</p>
+      <p><strong>날씨 API</strong> · MET Norway Locationforecast 2.0</p>
+    </details>
+    <details class="scope-item">
+      <summary>3. 옷차림과 준비물 추천</summary>
+      <p>날씨와 선택 조건에 맞는 서로 다른 옷차림을 최대 3벌 보여줘요. 후보마다 추천 이유를 볼 수 있고, 비나 눈이 예상되면 우산을, 추운 날에는 목도리와 모자 등을 챙기도록 안내해요.</p>
+    </details>
+    <details class="scope-item">
+      <summary>4. 설정과 선택 기록</summary>
+      <p>로그인 없이 같은 브라우저에서 이전 설정을 불러오고, 최근에 고른 옷차림 3건을 다시 볼 수 있어요.</p>
+      <p><strong>기록 저장</strong> · Supabase DB에 저장하고 브라우저의 localStorage에도 보관해요.</p>
+    </details>
+    <details class="scope-item">
+      <summary>5. 홈 화면 추가와 아침 알림</summary>
+      <p>휴대폰 홈 화면에 앱을 추가할 수 있어요. 알림을 허용한 기기에는 저장된 조건을 바탕으로 오전 5시대(한국 시간)에 옷차림을 추천하는 예약 알림 기능이 있어요. 앱에서 알림 미리보기와 테스트 발송도 할 수 있어요.</p>
+    </details>
+  </div>
+</section>
 <section class="criteria" aria-labelledby="criteria-title"><h2 class="criteria-title" id="criteria-title">성공 기준 자세히 보기</h2><p class="table-note">지금 값은 12월 29일 서울 화면과 기존 검증 기록을 기준으로 정리했어요.</p><div class="table-wrap"><table class="numbers-table">
       <thead>
         <tr>
