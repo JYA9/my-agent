@@ -956,7 +956,6 @@
       <p class="note" id="notif-status" role="status"></p>
     </section>
     <p class="note" id="alert-status" role="status"></p>
-    <div id="daily"></div>
   </section>
 
   <!-- 진행 표시 -->
@@ -1799,16 +1798,6 @@
       const remoteHistory = Array.isArray(data.history) ? data.history : [];
       const records = new Map([...remoteHistory, ...loadHistory()].map(record => [record.id, record]));
       saveHistory([...records.values()].sort((a, b) => new Date(b.date) - new Date(a.date)));
-    }
-    if(data.daily){
-      const panel=document.getElementById('daily'), d=data.daily, saved=d.settings||s;
-      panel.textContent='오늘 아침 추천 · '+d.city+' · '+formatTime(d.forecast.generation_time)+' KST';
-      for(const option of d.options){
-        const line=document.createElement('p'), button=document.createElement('button');
-        line.textContent=option.items.join(' · ')+' ';button.textContent='이 옷차림 선택';
-        button.onclick=()=>storeChoice(option,d.forecast,{city:d.city,activity:saved.activity,dress:saved.style,fashion:saved.fashion_style});
-        line.append(button);panel.append(line);
-      }
     }
     renderHistory();
     if (s && !settingsEdited) {
