@@ -75,7 +75,7 @@
     align-items: center;
     gap: 10px;
   }
-  .eval-head .mark {
+  .eval-head .mark, .roadmap-head .mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -205,7 +205,7 @@
   }
   .card-task {
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 400;
     color: var(--ink);
     margin: 0;
     line-height: 1.4;
@@ -277,6 +277,25 @@
     .card-label-row { padding: 0 20px; }
     .card-task-area, .card-change-area { padding: 14px 20px 0; }
   }
+
+.results{min-width:0}
+.results-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px}
+.result-panel{min-width:0;background:#fbf9f4;border:1px solid #dcd5c6;border-radius:16px;padding:22px}
+.result-panel h3{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:28px;margin:0 0 12px}
+.result-panel p{margin:10px 0 0}
+.metrics{display:flex;gap:16px;flex-wrap:wrap;margin:0}
+.metrics div{flex:1 0 85px}
+.metrics dt{font-weight:600}
+.metrics dd{margin:0;font-size:40px;font-weight:700;color:#3c5a4c}
+.result-table{width:100%;border-collapse:collapse;font-size:24px}
+.result-table th,.result-table td{padding:6px 5px;border-bottom:1px solid #dcd5c6;text-align:left}
+.result-table td{text-align:center;font-variant-numeric:tabular-nums}
+.result-table thead th:not(:first-child){text-align:center;font-weight:400}
+@media(max-width:900px){.results-grid{grid-template-columns:1fr}}
+.result-tag{display:inline-block;padding:2px 10px;border-radius:8px;color:#fff;font-size:24px;margin-inline-end:0}
+.result-tag.quantitative{background:#3c5a4c}
+.result-tag.qualitative{background:var(--accent)}
+code, kbd, samp, pre, button, input, select, textarea { font-family: inherit; }
 </style>
 </head>
 <body>
@@ -306,9 +325,41 @@
     </ul>
 
     <!-- 로드맵 -->
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 class="roadmap-head" id="results-title"><span class="mark" aria-hidden="true">✓</span>평가 결과</h2>
+      <div class="results-grid">
+        <section class="result-panel">
+          <h3><span class="result-tag quantitative">정량 평가</span> 가상 사례 20건</h3>
+          <dl class="metrics">
+            <div><dt>맞음</dt><dd>16건</dd></div>
+            <div><dt>고침</dt><dd>4건</dd></div>
+            <div><dt>틀림</dt><dd>0건</dd></div>
+          </dl>
+          <p><strong>케이스 통과율 80%</strong> · ‘맞음’ 16건 ÷ 전체 20건</p>
+          <p>예보가 부족하거나 비었을 때 안내가 빠진 사례 3건, 고온·고활동에 맞는 가벼운 하의 소재나 대안 보완 1건</p>
+        </section>
+        <section class="result-panel">
+          <h3><span class="result-tag qualitative">정성 평가</span> 사용자 2명, 5점 척도</h3>
+          <table class="result-table">
+            <thead><tr><th scope="col">항목</th><th scope="col">P1</th><th scope="col">P2</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">날씨·취향에 맞는 옷</th><td>4</td><td>4</td></tr>
+              <tr><th scope="row">옷 고르는 속도</th><td>5</td><td>5</td></tr>
+              <tr><th scope="row">추천 이유 이해</th><td>3</td><td>3</td></tr>
+              <tr><th scope="row">앱 사용 편의성</th><td>5</td><td>5</td></tr>
+              <tr><th scope="row">재사용 의향</th><td>2</td><td>3</td></tr>
+            </tbody>
+          </table>
+          <p><strong>P1(50대 여성)</strong> · 빠른 선택과 간편한 사용. 신발 선택지, 옷차림 다양성, 짧은 기온 설명을 원했어요.</p>
+          <p><strong>P2(20대 여성)</strong> · 서로 다른 스타일 덕분에 빠른 선택, 간단한 홈 화면 설치. 치마 길이와 옷차림 예시 이미지를 원했어요.</p>
+        </section>
+      </div>
+    </section>
+
     <div class="roadmap-section">
       <div class="roadmap-head">
-        <span class="mark" aria-hidden="true">→</span>
+        <span class="mark" aria-hidden="true">✓</span>
         시점별 계획
       </div>
       <div class="roadmap-grid">
