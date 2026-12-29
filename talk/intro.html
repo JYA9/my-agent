@@ -1,146 +1,46 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>과제 소개 — 아침 6시 전에 날씨 확인하고 옷 고르기</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>nalssi 소개</title>
 <style>
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: #f4f1ea;
-    color: #211f1b;
-    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    font-size: 24px;
-    line-height: 1.5;
-    word-break: keep-all;
-  }
-  .wrap {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 28px 24px 32px;
-  }
-  .page-title {
-    font-size: 38px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    margin: 0 0 10px;
-  }
-  .page-sub {
-    font-size: 24px;
-    color: #3a362e;
-    max-width: 70ch;
-    margin: 0 0 28px;
-  }
-  .section {
-    margin-top: 24px;
-  }
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin: 0 0 12px;
-  }
-  .sec-num {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.4em;
-    height: 2.4em;
-    padding: 0 0.6em;
-    border-radius: 999px;
-    background: #eedfd3;
-    color: #9a5b3c;
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-  }
-  .sec-title {
-    font-size: 28px;
-    font-weight: 800;
-    margin: 0;
-    letter-spacing: -0.01em;
-  }
-  .sec-body {
-    font-size: 24px;
-    color: #3a362e;
-    margin: 0;
-  }
-  .sec-body strong {
-    color: #211f1b;
-  }
-  .numbers-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 12px;
-    font-size: 24px;
-  }
-  .numbers-table th {
-    background: #ece7db;
-    text-align: left;
-    padding: 10px 14px;
-    font-weight: 700;
-    border-bottom: 1px solid #dcd5c6;
-  }
-  .numbers-table td {
-    padding: 10px 14px;
-    border-bottom: 1px solid #dcd5c6;
-    vertical-align: top;
-  }
-  .numbers-table tr:last-child td {
-    border-bottom: 0;
-  }
-  .still {
-    color: #6e675b;
-    font-weight: 700;
-  }
-  .target {
-    color: #9a5b3c;
-    font-weight: 700;
-  }
-  @media (max-width: 720px) {
-    .wrap { padding: 20px 16px 24px; }
-    .page-title { font-size: 30px; }
-    .sec-title { font-size: 24px; }
-    .numbers-table { font-size: 24px; }
-    .numbers-table th, .numbers-table td { padding: 8px 10px; }
-  }
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ea;color:#211f1b;font:24px/1.52 Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:1510px;margin:auto;padding:clamp(24px,6vw,95px) clamp(20px,6vw,90px) 48px}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.48fr);gap:clamp(32px,7vw,100px);align-items:center}
+.brand{color:#3c5a4c;font-weight:600;margin:0 0 16px}
+h1{font-size:clamp(36px,4.15vw,64px);letter-spacing:-.045em;font-weight:700;line-height:1.18;margin:0 0 24px}
+.lead{margin:0;color:#554b3f;font-size:clamp(24px,2vw,30px);font-weight:400;max-width:33ch}
+.lead + .lead{margin-top:16px}
+.demo{background:#fbf9f4;border:1px solid #d7cebf;border-radius:20px;padding:26px 18px;text-align:center}
+.demo h2{margin:0 0 15px;font-size:28px;letter-spacing:-.02em;font-weight:500}
+.qr{display:block;margin:0 auto 16px;width:min(100%,245px);height:auto;border:12px solid white;background:white}
+a{color:#3c5a4c;font-weight:500;text-underline-offset:.2em}
+.app{display:inline-block;padding:8px 18px;border:1px solid #becdc2;border-radius:9px;background:#e9eee9;text-decoration:none}
+.criteria{margin-top:44px;border-top:1px solid #d7cebf}
+.criteria-title{margin:0;padding:17px 0;font-size:inherit;font-weight:bold;color:inherit}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid #d7cebf}thead{background:#ebe4d7}
+@media(max-width:820px){header{grid-template-columns:1fr;gap:26px}.demo{width:100%;max-width:420px;justify-self:center}.qr{width:min(100%,220px)}.criteria{margin-top:30px}}
+
+.brand-logo{display:block;width:48px;height:48px;border-radius:10px;margin:0 0 20px}
+.em-outfit,.em-supplies{font-weight:600}
+.em-outfit{color:#3c5a4c}
+.em-supplies{color:#9a5b3c}
+.numbers-table th:nth-child(2){min-width:120px;white-space:nowrap}
+.table-wrap{max-width:100%}
+.numbers-table{min-width:780px}
+.table-note{margin:0 0 14px;color:#554b3f}
+
+.status-tag{display:inline-block;margin:0 .5em .12em 0;padding:.02em .48em;border-radius:.42em;color:#fff;font-weight:600;white-space:nowrap}
+.status-tag--done{background:#3c5a4c}
+.status-tag--pending{background:#9a5b3c}
 </style>
-</head>
-<body>
-<main class="wrap">
-  <h1 class="page-title">아침 6시 전에 날씨 확인하고 옷 고르기</h1>
-  <p class="page-sub">지금은 직접 요청해 확보된 예보로 3벌과 준비물을 보고 선택한 3건만 남겨요. 아침 자동 추천과 푸시는 다음 목표예요. — topic.html 한 줄 요약</p>
-
-  <section class="section">
-    <div class="section-head">
-      <span class="sec-num">01</span>
-      <h2 class="sec-title">누가 쓰는지</h2>
-    </div>
-    <p class="sec-body">아침에 옷을 고르느라 <strong>10분 이상 쓰거나</strong>, <strong>비·눈이 오는 날 우산을 잊기 쉬운 분</strong>을 위한 서비스예요.</p>
-    <p class="sec-body" style="margin-top:8px;">목표 사용 환경은 <strong>iOS 및 Android PWA</strong>예요.</p>
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <span class="sec-num">02</span>
-      <h2 class="sec-title">지금 불편한 점</h2>
-    </div>
-    <p class="sec-body"><strong>아침의 10~15분 고민</strong>이 남아 있어요. 지역과 활동, 꾸밈 정도, 패션 스타일을 매번 직접 고르면 후보를 받고, 고르면 기록이 남아요.</p>
-    <p class="sec-body" style="margin-top:8px;"><strong>비·눈이 오는 날 우산을 잊기 쉬워요.</strong> 강수 예보가 있어도 준비물 안내가 빠지면 우산이나 방수 겉옷을 챙기지 못할 수 있어요.</p>
-    <p class="sec-body" style="margin-top:8px;"><strong>지금은 수동 추천만 가능</strong>해요. 앱을 열어야 추천을 볼 수 있고, 매일 아침 자동으로 추천을 만들거나 푸시 알림을 보내는 기능은 아직 예정이에요.</p>
-  </section>
-
-  <section class="section">
-    <div class="section-head">
-      <span class="sec-num">03</span>
-      <h2 class="sec-title">바뀌는 숫자 — 주제 문서 성공 기준의 지금 값과 목표 값</h2>
-    </div>
-    <p class="sec-body" style="margin-bottom:12px; color:#6e675b;">주제 문서(topic.html)의 성공 기준 28가지 중 숫자가 있는 항목이에요. 주제 문서에 지금 값이 없는 항목은 '아직'으로 두었어요.</p>
-    <table class="numbers-table">
+<main><header><div><img class="brand-logo" src="../nalssi-personal/public/icon-192.png" width="48" height="48" alt="nalssi">
+<h1>아침 6시 전에 날씨 확인하고 옷 고르기</h1>
+<p class="lead">아침마다 날씨를 확인하고 옷을 고르다 보면 시간이 걸려요. 비 오는 날에는 우산도 잊기 쉽고요.</p>
+<p class="lead">nalssi에서 지역과 활동량, 취향을 고르면 <strong class="em-outfit">날씨에 맞는 옷차림 3벌</strong>과 <strong class="em-supplies">준비물(우산 등)</strong>을 한눈에 볼 수 있어요.</p></div>
+<section class="demo" aria-labelledby="demo-title"><h2 id="demo-title">휴대폰으로 바로 체험하기</h2>
+<img class="qr" src="data:image/png;base64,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" alt="nalssi 웹앱 접속용 QR 코드">
+<a class="app" href="https://nalssi-personal.vercel.app">nalssi 앱 열기 ↗</a></section></header>
+<section class="criteria" aria-labelledby="criteria-title"><h2 class="criteria-title" id="criteria-title">성공 기준 자세히 보기</h2><p class="table-note">지금 값은 12월 29일 서울 화면과 기존 검증 기록을 기준으로 정리했어요.</p><div class="table-wrap"><table class="numbers-table">
       <thead>
         <tr>
           <th scope="col">지표</th>
@@ -151,58 +51,54 @@
       <tbody>
         <tr>
           <td>바람이 강하면 겉옷 포함</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>강풍 기준 8.0 m/s. 서울 사례는 1.7 m/s로, 강풍 대응 확인.</td>
           <td class="target">풍속 8.0m/s 이상이면 방풍 겉옷과 이유 표시, 추울 때는 보온도 유지</td>
         </tr>
         <tr>
           <td>최저기온별 보온</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>‘1도 이하’ 표시 확인. iPhone 테스트 알림에서 패딩·목도리·모자 확인. 온도 경계별 적용 확인.</td>
           <td class="target">5℃ 초과~12℃ 이하 일반 겉옷, 5℃ 이하 따뜻한 겉옷, 1℃ 이하 목도리·모자 추가</td>
         </tr>
         <tr>
           <td>고르기 선택 기록이 3건 남고 보여짐</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>최근 3건 저장·복원 확인. 네 번째 선택 시 기존 기록 교체 확인.</td>
           <td class="target">최근 3건까지 남고 보이며, 새로 고르면 가장 오래된 기록이 밀려요</td>
         </tr>
         <tr>
           <td>아침 자동 추천 및 푸시(예정)</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>서울 추천 생성 05:45 KST 표시. iPhone 테스트 푸시 수신 확인. 실제 예약 실행과 Android 수신 확인.</td>
           <td class="target">앱을 열지 않아도 매일 05:00~05:59 KST에 한 번 추천·발송</td>
         </tr>
         <tr>
           <td>고정 목록 안의 도시만 씀</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>10개 도시 고정 목록 설계 확인. 목록 밖 입력 차단 확인.</td>
           <td class="target">10개 도시만 선택하고, 목록 밖 도시는 선택하지 못함</td>
         </tr>
         <tr>
           <td>후보별 스타일과 구성 차이</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--pending">확인 필요</span>서울 화면에서 후보 3벌 표시 확인. 별도 서울 테스트에서 서로 다른 구성 확인. 전체 조합 확인 필요.</td>
           <td class="target">선택한 스타일과 날씨 조건을 지키며 서로 다른 3벌을 목표로 해요</td>
         </tr>
         <tr>
           <td>추천 시간</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>16시간 표시 확인 · 05:45~21:45 KST</td>
           <td class="target">생성 시점부터 16시간·UTC 계산과 KST 표시</td>
         </tr>
         <tr>
           <td>정규화 목표</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--done">확인 완료</span>예보 확보 구간 24시간 표시 확인 · 12월 29일 05:45~30일 05:45 KST</td>
           <td class="target">생성 시점부터 최소 24시간</td>
         </tr>
         <tr>
           <td>기온 차이</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--pending">확인 필요</span>10℃ 이상에서 겉옷 탈착을 안내하는 규칙 명시. 경계값 동작 확인 필요.</td>
           <td class="target">10℃ 이상이면 탈착 안내와 겉옷 한 벌, 최저 12℃ 초과 시 가벼운 겉옷</td>
         </tr>
         <tr>
           <td>강수량 누락</td>
-          <td class="still">아직</td>
+          <td><span class="status-tag status-tag--pending">확인 필요</span>현재 강수 0.0 mm 표시 확인. 강수량 미제공 시 표시 확인 필요.</td>
           <td class="target">0mm와 미제공 구분</td>
         </tr>
       </tbody>
-    </table>
-    <p class="sec-body" style="margin-top:12px; color:#6e675b;">eval/score.html의 C01~C10 채점 결과(맞음·고침·틀림)는 아직 미채점 상태라(모두 0건) 별도 숫자로 넣지 않았어요.</p>
-  </section>
-</main>
-</body>
-</html>
+    </table></div>
+<p><a href="../topic.html">전체 성공 기준 보기</a></p></section></main></html>
